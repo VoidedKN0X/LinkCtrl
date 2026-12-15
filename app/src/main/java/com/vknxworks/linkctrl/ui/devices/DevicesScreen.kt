@@ -164,11 +164,30 @@ fun DevicesScreen() {
         }
         if (!notifAllowed) {
             CtrlCard(Modifier.fillMaxWidth().padding(horizontal = Gutter, vertical = 10.dp)) {
-                Row(Modifier.padding(horizontal = 16.dp), verticalAlignment = Alignment.CenterVertically) {
-                    Icon(Icons.Outlined.NotificationsOff, null, Modifier.size(22.dp), tint = CtrlColors.Warning)
-                    Spacer(Modifier.width(14.dp))
-                    Text(stringResource(R.string.notif_permission_needed), style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f))
-                    TextButton(onClick = { askNotif.launch(Manifest.permission.POST_NOTIFICATIONS) }) { Text(stringResource(R.string.allow), color = CtrlColors.AccentText) }
+                // Narrow or large text: the button goes under the message, so the message isn't squeezed to a word a line.
+                androidx.compose.foundation.layout.BoxWithConstraints(Modifier.padding(horizontal = 16.dp)) {
+                    val stacked = maxWidth / androidx.compose.ui.platform.LocalDensity.current.fontScale < 300.dp
+                    val message = @Composable { m: Modifier ->
+                        Row(m, verticalAlignment = Alignment.CenterVertically) {
+                            Icon(Icons.Outlined.NotificationsOff, null, Modifier.size(22.dp), tint = CtrlColors.Warning)
+                            Spacer(Modifier.width(14.dp))
+                            Text(stringResource(R.string.notif_permission_needed), style = MaterialTheme.typography.bodyMedium)
+                        }
+                    }
+                    val button = @Composable { m: Modifier ->
+                        TextButton(onClick = { askNotif.launch(Manifest.permission.POST_NOTIFICATIONS) }, modifier = m) { Text(stringResource(R.string.allow), color = CtrlColors.AccentText) }
+                    }
+                    if (stacked) {
+                        androidx.compose.foundation.layout.Column(Modifier.fillMaxWidth()) {
+                            message(Modifier.padding(top = 8.dp))
+                            button(Modifier.align(Alignment.End))
+                        }
+                    } else {
+                        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                            message(Modifier.weight(1f))
+                            button(Modifier)
+                        }
+                    }
                 }
             }
         }

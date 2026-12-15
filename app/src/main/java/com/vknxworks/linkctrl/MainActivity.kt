@@ -25,6 +25,8 @@ import com.vknxworks.linkctrl.ui.nav.OpenRequests
 import com.vknxworks.linkctrl.ui.nav.DeviceRoute
 import com.vknxworks.linkctrl.ui.theme.LinkCtrlTheme
 
+private const val KEY_HANDLED_INTENTS = "handled_intents"
+
 class MainActivity : ComponentActivity() {
 
     override fun onResume() {
@@ -34,8 +36,29 @@ class MainActivity : ComponentActivity() {
         AppLock.onMainScreenShown(c.vault.enabled, c.settings.settings.value.lockTimeout.millis)
     }
 
+    // Intents already taken, kept across process death: a task whose process Android ended in the background comes
+    // back with the intent that reopened it (a notification, a shortcut, a shared or opened file) as its own, and
+    // that one must be taken; one taken before the process ended must not be taken twice.
+    private var handledIntents: List<String> = emptyList()
+
+    private fun intentKey(i: Intent): String =
+        listOf(i.action, i.dataString, i.type, i.extras?.keySet()?.sorted()?.joinToString(",") { k -> "$k=${i.extras?.get(k)}" })
+            .joinToString("|")
+
+    private fun isNewIntent(i: Intent?): Boolean = i?.action != null && i.action != Intent.ACTION_MAIN && intentKey(i) !in handledIntents
+
+    private fun markHandled(i: Intent?) {
+        if (i != null) handledIntents = (handledIntents - intentKey(i) + intentKey(i)).takeLast(10)
+    }
+
+    override fun onSaveInstanceState(outState: Bundle) {
+        super.onSaveInstanceState(outState)
+        outState.putStringArrayList(KEY_HANDLED_INTENTS, ArrayList(handledIntents))
+    }
+
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
+        markHandled(intent)
         takeDevice(intent)
     }
 
@@ -53,7 +76,11 @@ class MainActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        if (savedInstanceState == null) takeDevice(intent)
+        handledIntents = savedInstanceState?.getStringArrayList(KEY_HANDLED_INTENTS).orEmpty()
+        if (savedInstanceState == null || isNewIntent(intent)) {
+            markHandled(intent)
+            takeDevice(intent)
+        }
         enableEdgeToEdge()
         val c = container
         // Hidden from screenshots until the saved settings say otherwise, and no frame drawn before they're in.
