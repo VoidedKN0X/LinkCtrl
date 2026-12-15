@@ -207,6 +207,14 @@ class EngineTest {
     }
 
     @Test
+    fun broadcastAddressesFromTheNetworks() {
+        val a = Side("Phone A", 28896, 28897, 28898, 28890, File(tmp, "a").apply { mkdirs() })
+        a.engine.networks = { listOf(InetAddress.getByName("10.1.2.20") as java.net.Inet4Address to 24, InetAddress.getByName("172.16.5.9") as java.net.Inet4Address to 20) }
+        assertEquals(listOf("10.1.2.255", "172.16.15.255"), a.engine.broadcastAddresses().map { it.hostAddress })
+        assertEquals(listOf("10.1.2.20", "172.16.5.9"), a.engine.localAddresses())
+    }
+
+    @Test
     fun selfAndBadAnnouncementsAreIgnored() {
         val a = Side("Phone A", 28856, 28857, 28866, 28876, File(tmp, "a").apply { mkdirs() })
         a.engine.start().also { started += a.engine }

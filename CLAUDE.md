@@ -25,7 +25,7 @@ KDE Connect client (protocol 8) in the VKNXWorks Ctrl series. The Android port o
 
 - `./gradlew testDebugUnitTest`: packets, DER/certificates, verification key vector, hostile file names, two engines on 127.0.0.1 (ports 28716–28899: discovery, pairing, decline/cancel, files both ways, cancel halfway, pinned-certificate mismatch, bad announcements), plugin logic, settings files (including one written by LinkCtrl for Linux). CI runs them.
 - `scripts/interop-test.sh`: the engine (`InteropPeer.kt`, test sources) against the official `kdeconnectd` in private network namespaces; 30 checks across every plugin.
-- `scripts/test/mock_peer.py`: an independent Python KDE Connect peer for emulator checks (bound to 127.0.0.1, reached through `adb emu redir` / `adb forward`). Run emulator sessions inside `unshare -rn` so nothing reaches a real network.
+- Emulator checks: run `InteropPeer` with `emu` (127.0.0.1 only, payload ports 28760–28763) and reach the app through `adb forward tcp:28726 tcp:1716`, `adb forward tcp:2873x tcp:173x` and `adb reverse tcp:2876x tcp:2876x`; the peer connects with `discover 127.0.0.1:28726 <app device ID>`. Run the whole session inside `unshare -rn` so nothing reaches a real network (the emulator's own UDP redirection doesn't reach the app).
 
 ## Build, signing, releasing, changelog
 

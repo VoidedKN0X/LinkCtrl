@@ -65,6 +65,8 @@ class Engine(
         val outgoing: List<String> = emptyList(),
         /** Test instances: accept announcements from 127.0.0.1 (real ones ignore loopback, as KDE Connect). */
         val allowLoopback: Boolean = false,
+        /** Tests through port forwarding (the emulator): the local port to reach the other side's payload port. */
+        val payloadPortMap: (Int) -> Int = { it },
     )
 
     data class DeviceInfo(
@@ -320,19 +322,29 @@ class Engine(
         }
     }
 
-    /** The phone's IPv4 networks' broadcast addresses, without loopback and the mobile network. */
-    fun broadcastAddresses(): List<InetAddress> = runCatching {
+    /**
+     * The phone's IPv4 addresses with their prefix length, on its local networks (not loopback, not the mobile
+     * network). Android sets this from its network callbacks; without it, the network interfaces are asked.
+     */
+    @Volatile var networks: (() -> List<Pair<Inet4Address, Int>>)? = null
+
+    private fun localNets(): List<Pair<Inet4Address, Int>> = networks?.invoke() ?: runCatching {
         NetworkInterface.getNetworkInterfaces().toList().filter { i ->
             i.isUp && !i.isLoopback && listOf("rmnet", "wwan", "ccmni", "qmimux", "v4-rmnet", "dummy").none { i.name.startsWith(it) }
-        }.flatMap { i -> i.interfaceAddresses.mapNotNull { a -> a.broadcast?.takeIf { a.address is Inet4Address } } }
+        }.flatMap { i -> i.interfaceAddresses.mapNotNull { a -> (a.address as? Inet4Address)?.let { it to a.networkPrefixLength.toInt() } } }
     }.getOrDefault(emptyList())
 
+    /** The broadcast addresses of the phone's local networks (10.0.0.255 for 10.0.0.20/24). */
+    fun broadcastAddresses(): List<InetAddress> = localNets().mapNotNull { (a, prefix) ->
+        if (prefix !in 1..30) return@mapNotNull null
+        val ip = a.address.fold(0L) { acc, b -> (acc shl 8) or (b.toLong() and 0xff) }
+        val mask = (0xffffffffL shl (32 - prefix)) and 0xffffffffL
+        val b = ip or (mask.inv() and 0xffffffffL)
+        InetAddress.getByAddress(byteArrayOf((b shr 24).toByte(), (b shr 16).toByte(), (b shr 8).toByte(), b.toByte()))
+    }
+
     /** This phone's IPv4 addresses on its local networks. */
-    fun localAddresses(): List<String> = runCatching {
-        NetworkInterface.getNetworkInterfaces().toList().filter { i ->
-            i.isUp && !i.isLoopback && listOf("rmnet", "wwan", "ccmni", "qmimux", "v4-rmnet", "dummy").none { i.name.startsWith(it) }
-        }.flatMap { i -> i.interfaceAddresses.mapNotNull { a -> (a.address as? Inet4Address)?.hostAddress } }
-    }.getOrDefault(emptyList())
+    fun localAddresses(): List<String> = localNets().mapNotNull { it.first.hostAddress }.distinct()
 
     /** Announces this device to everyone (or only to [only]): after a network change, or a pull to refresh. */
     fun announce(only: InetAddress? = null) {
@@ -736,7 +748,7 @@ class Engine(
     private fun connectPayload(device: String, port: Int): SSLSocket {
         val info = info(device) ?: error("not connected")
         val tcp = Socket()
-        tcp.connect(InetSocketAddress(info.address, port), 10_000)
+        tcp.connect(InetSocketAddress(info.address, config.payloadPortMap(port)), 10_000)
         keepalive(tcp)
         val s = Tls.wrap(ssl, tcp, server = false)
         val cert = Tls.peerCert(s)
@@ -832,7 +844,14 @@ class Engine(
             if (ss != null) break
         }
         ss ?: error("no free port for the transfer")
-        ss.use { server ->
+        // Opened before the packet goes out: a file that can't be read fails here, not as an empty file there.
+        val input = try {
+            src.open()
+        } catch (e: Exception) {
+            ss.close()
+            throw e
+        }
+        input.use { _ -> ss.use { server ->
             server.soTimeout = 30_000
             if (!send(device, packet.copy(payloadSize = src.size, payloadPort = server.localPort))) error("not connected")
             val tcp = try {
@@ -847,7 +866,7 @@ class Engine(
                 if (cert == null || !cert.contentEquals(trustedCert(device))) error("the receiver's certificate isn't the paired one")
                 s.soTimeout = 60_000
                 val out = s.outputStream
-                src.open().use { input ->
+                run {
                     val buf = ByteArray(64 * 1024)
                     var done = 0L
                     while (true) {
@@ -861,7 +880,7 @@ class Engine(
                 }
                 out.flush()
             }
-        }
+        } }
     }
 
     /** Sends a packet with bytes as its payload (a notification icon, album art). */

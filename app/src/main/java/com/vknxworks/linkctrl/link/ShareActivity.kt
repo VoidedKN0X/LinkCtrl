@@ -13,6 +13,9 @@ import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.statusBarsPadding
+import com.vknxworks.linkctrl.ui.theme.Gutter
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
@@ -53,7 +56,7 @@ class ShareActivity : ComponentActivity() {
         setContent {
             LinkCtrlTheme(isSystemInDarkTheme()) {
                 AppLockGate {
-                    Surface(Modifier.fillMaxSize().pulseBackground(), color = androidx.compose.ui.graphics.Color.Transparent) {
+                    Surface(Modifier.fillMaxSize().pulseBackground(), color = androidx.compose.ui.graphics.Color.Transparent, contentColor = com.vknxworks.linkctrl.ui.theme.CtrlColors.Text) {
                         Picker(files, text) { finish() }
                     }
                 }
@@ -73,8 +76,14 @@ class ShareActivity : ComponentActivity() {
         val list by hub.list.collectAsStateWithLifecycle()
         val targets = list.filter { it.paired && it.connected && it.can("kdeconnect.share.request") }
         Column(Modifier.fillMaxSize().navigationBarsPadding()) {
-            com.vknxworks.linkctrl.ui.components.ScreenTopBar(stringResource(R.string.share_to), showBack = false) {
+            // Its own top bar: the shared ScreenTopBar needs the app's navigator, which this screen doesn't have.
+            androidx.compose.foundation.layout.Row(
+                Modifier.fillMaxWidth().statusBarsPadding().padding(horizontal = Gutter, vertical = 12.dp),
+                verticalAlignment = androidx.compose.ui.Alignment.CenterVertically,
+            ) {
                 com.vknxworks.linkctrl.ui.components.CtrlSquareButton(Icons.Outlined.Close, stringResource(R.string.cancel), onClick = done)
+                androidx.compose.foundation.layout.Spacer(Modifier.padding(start = 14.dp))
+                androidx.compose.material3.Text(stringResource(R.string.share_to), style = androidx.compose.material3.MaterialTheme.typography.titleLarge, color = com.vknxworks.linkctrl.ui.theme.CtrlColors.Text)
             }
             if (targets.isEmpty()) {
                 MessageView(Icons.Outlined.Devices, stringResource(R.string.share_no_devices), stringResource(R.string.share_no_devices_body))

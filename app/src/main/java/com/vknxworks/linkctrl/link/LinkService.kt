@@ -120,6 +120,7 @@ class NetworkWatch(private val hub: LinkHub) {
         val cb = object : ConnectivityManager.NetworkCallback() {
             override fun onAvailable(network: Network) = changed(network)
             override fun onLinkPropertiesChanged(network: Network, lp: android.net.LinkProperties) = changed(network)
+            override fun onLost(network: Network) = changed(network)
         }
         val req = android.net.NetworkRequest.Builder().addTransportType(NetworkCapabilities.TRANSPORT_WIFI).addTransportType(NetworkCapabilities.TRANSPORT_ETHERNET).build()
         runCatching { cm.registerNetworkCallback(req, cb) }.onSuccess { callback = cb }
@@ -131,7 +132,10 @@ class NetworkWatch(private val hub: LinkHub) {
         hub.main.postDelayed(announce, 1500)
     }
 
-    private val announce = Runnable { hub.announce() }
+    private val announce = Runnable {
+        hub.networkTick.value++
+        hub.announce()
+    }
 
     fun stop() {
         callback?.let { runCatching { cm.unregisterNetworkCallback(it) } }

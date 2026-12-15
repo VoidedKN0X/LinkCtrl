@@ -34,7 +34,17 @@ object InteropPeer {
         val dir = File(args[0]).apply { mkdirs() }
         val target = InetAddress.getByName(args.getOrElse(1) { "127.0.0.1" })
         val (inc, out) = capabilities(AppSettings())
-        val cfg = Engine.Config(name = "LinkCtrl Android test", kind = "phone", targets = listOf(target), incoming = inc, outgoing = out)
+        // "emu": a peer for the Android emulator, reached only through adb forward/reverse on 127.0.0.1.
+        val emu = args.getOrNull(2) == "emu"
+        val cfg = if (emu) {
+            Engine.Config(
+                name = "Test PC", kind = "desktop", bind = InetAddress.getByName("127.0.0.1"), udpPort = 28717, peerUdpPort = 28718,
+                tcpPorts = 28790..28790, payloadPorts = 28760..28763, broadcast = false, incoming = out + listOf("kdeconnect.mousepad.request", "kdeconnect.presenter", "kdeconnect.mpris.request", "kdeconnect.runcommand.request", "kdeconnect.systemvolume.request", "kdeconnect.findmyphone.request", "kdeconnect.share.request", "kdeconnect.clipboard", "kdeconnect.ping", "kdeconnect.notification"),
+                outgoing = inc + listOf("kdeconnect.mpris", "kdeconnect.runcommand", "kdeconnect.systemvolume", "kdeconnect.notification", "kdeconnect.findmyphone.request"), allowLoopback = true, payloadPortMap = { it + 27000 },
+            )
+        } else {
+            Engine.Config(name = "LinkCtrl Android test", kind = "phone", targets = listOf(target), incoming = inc, outgoing = out)
+        }
         lateinit var engine: Engine
         val downloads = Engine.Downloads { name, _, _ ->
             val f = File(dir, Engine.uniqueName(name) { File(dir, it).exists() })
@@ -69,6 +79,7 @@ object InteropPeer {
                 "pair" -> say("KEY ${engine.requestPair(parts[1])}")
                 "unpair" -> engine.unpair(parts[1])
                 "announce" -> engine.announce()
+                "discover" -> parts[1].split(":").let { (h, p) -> engine.discovered(InetAddress.getByName(h), p.toInt(), parts[2], 8) }
                 "send" -> say("SENT ${engine.send(parts[1], Packet(parts[2], json.parseToJsonElement(parts.getOrElse(3) { "{}" }) as JsonObject))}")
                 "share" -> {
                     val f = File(parts[1].let { parts[2] })
@@ -89,6 +100,13 @@ object InteropPeer {
         when (p.kind) {
             "kdeconnect.sms.request_conversations" -> messages.groupBy { it.thread }.values.map { it.maxBy { m -> m.timeMs } }.forEach { e.send(id, Sms.packet(listOf(it))) }
             "kdeconnect.sms.request_conversation" -> e.send(id, Sms.packet(messages.filter { it.thread == p.int("threadID") }))
+            "kdeconnect.mpris.request" -> if (p.bool("requestPlayerList")) {
+                e.send(id, Packet.of("kdeconnect.mpris", "playerList" to listOf("Test Player"), "supportAlbumArtPayload" to true))
+            } else if (p.str("player") == "Test Player") {
+                e.send(id, Packet.of("kdeconnect.mpris", "player" to "Test Player", "title" to "Synthetic Song", "artist" to "Test Artist", "album" to "Test Album", "isPlaying" to (p.str("action") != "Pause"), "pos" to 42000, "length" to 215000, "volume" to 60, "canPlay" to true, "canPause" to true, "canGoNext" to true, "canGoPrevious" to true, "canSeek" to true))
+            }
+            "kdeconnect.runcommand.request" -> if (p.bool("requestCommandList")) e.send(id, Packet.of("kdeconnect.runcommand", "commandList" to """{"c1":{"name":"Lock screen","command":"loginctl lock-session"},"c2":{"name":"Say hello","command":"echo hello"}}"""))
+            "kdeconnect.systemvolume.request" -> if (p.bool("requestSinks")) e.send(id, Packet.of("kdeconnect.systemvolume", "sinkList" to listOf(mapOf("name" to "speakers", "description" to "Speakers", "volume" to 40000, "maxVolume" to 65536, "muted" to false, "enabled" to true), mapOf("name" to "headphones", "description" to "Headphones", "volume" to 20000, "maxVolume" to 65536, "muted" to true, "enabled" to false))))
             "kdeconnect.contacts.request_all_uids_timestamps" -> e.send(id, Packet.of("kdeconnect.contacts.response_uids_timestamps", "7" to 1704164645000L, "uids" to listOf("7")))
             "kdeconnect.contacts.request_vcards_by_uid" -> if ("7" in p.strings("uids")) {
                 e.send(id, Packet.of("kdeconnect.contacts.response_vcards", "7" to Vcard.forDevice(VCARD, "7", 1704164645000L, id), "uids" to listOf("7")))

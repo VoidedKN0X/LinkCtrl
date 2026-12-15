@@ -90,6 +90,8 @@ class LinkHub(val context: Context, val settingsRepo: SettingsRepository, val de
     /** The device the Remote tab controls. */
     val selected = MutableStateFlow<String?>(null)
     val received = MutableStateFlow(0)
+    /** Counts network changes, so the Devices tab shows this phone's current addresses. */
+    val networkTick = MutableStateFlow(0)
     @Volatile var visible = false
         private set
 
@@ -152,6 +154,7 @@ class LinkHub(val context: Context, val settingsRepo: SettingsRepository, val de
                 identitySaved = saved
                 if (engine != null || (!visible && !serviceRunning)) return@post
                 val e = Engine(id, engineConfig(settings), devices.trusted(), share.downloads) { ev -> main.post { handle(ev) } }
+                e.networks = ::localNetworks
                 engine = e
                 devs.value = devices.list.value.map { k -> Dev(k.id, k.name, k.kind, paired = true, connected = false, pair = PairState.PAIRED, address = k.lastIp) }
                 e.start()
@@ -276,7 +279,10 @@ class LinkHub(val context: Context, val settingsRepo: SettingsRepository, val de
                 val id = ev.id
                 setDev(id) { it.copy(pair = PairState.REQUESTED_BY_PEER, key = ev.key) }
                 val name = nameOf(id)
-                if (visible) pairPrompt.value = id
+                if (visible) {
+                    pairPrompt.value = id
+                    return
+                }
                 notifier.post(
                     "pair-$id",
                     notifier.builder(Notifier.CH_PAIR)
@@ -555,6 +561,17 @@ class LinkHub(val context: Context, val settingsRepo: SettingsRepository, val de
     }
 
     fun localAddresses(): List<String> = engine?.localAddresses().orEmpty()
+
+    /** Wi-Fi and Ethernet networks' IPv4 addresses (from Android, which apps may ask; not the mobile network). */
+    private fun localNetworks(): List<Pair<java.net.Inet4Address, Int>> = runCatching {
+        val cm = context.getSystemService(android.net.ConnectivityManager::class.java)
+        @Suppress("DEPRECATION")
+        cm.allNetworks.filter { n ->
+            cm.getNetworkCapabilities(n)?.let { c ->
+                c.hasTransport(android.net.NetworkCapabilities.TRANSPORT_WIFI) || c.hasTransport(android.net.NetworkCapabilities.TRANSPORT_ETHERNET)
+            } == true
+        }.flatMap { n -> cm.getLinkProperties(n)?.linkAddresses.orEmpty().mapNotNull { la -> (la.address as? java.net.Inet4Address)?.let { it to la.prefixLength } } }
+    }.getOrDefault(emptyList())
 }
 
 /** A file another app shared (or the picker gave), read through its content URI. */

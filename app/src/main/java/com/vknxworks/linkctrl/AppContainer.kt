@@ -14,6 +14,7 @@ import kotlinx.coroutines.CoroutineExceptionHandler
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
@@ -77,12 +78,12 @@ class AppContainer(val context: Context) {
         AppLock.onLocked = { onLocked() }
         // The engine and the plugins follow the settings (name, capabilities, background, share menu).
         appScope.launch {
-            var old: AppSettings? = null
+            settings.loaded.first { it }
+            var old = settings.settings.value
             settings.settings.collect { s ->
-                if (!settings.loaded.value) return@collect
                 val prev = old
                 old = s
-                if (prev != null && prev != s) withContext(Dispatchers.Main) { hub.settingsChanged(prev, s) }
+                if (prev != s) withContext(Dispatchers.Main) { hub.settingsChanged(prev, s) }
             }
         }
     }

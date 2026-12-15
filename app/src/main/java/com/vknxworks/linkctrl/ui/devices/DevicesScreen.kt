@@ -117,7 +117,8 @@ fun DevicesScreen() {
     val port by hub.listening.collectAsStateWithLifecycle()
     val settings by context.container.settings.settings.collectAsStateWithLifecycle()
     var adding by remember { mutableStateOf(false) }
-    val ips = remember(port, list.size) { hub.localAddresses() }
+    val tick by hub.networkTick.collectAsStateWithLifecycle()
+    val ips = remember(port, list.size, tick) { hub.localAddresses() }
     var notifAllowed by remember { mutableStateOf(context.checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED) }
     val askNotif = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { notifAllowed = it }
 
