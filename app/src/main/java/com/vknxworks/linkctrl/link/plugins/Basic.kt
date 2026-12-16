@@ -128,7 +128,7 @@ class ClipboardPlugin(private val hub: LinkHub) {
     /** Puts text on the phone's clipboard. */
     fun set(text: String) {
         current = text to System.currentTimeMillis()
-        runCatching { cm.setPrimaryClip(ClipData.newPlainText("LinkCtrl", text)) }
+        runCatching { cm.setPrimaryClip(ClipData.newPlainText("LinkCtrl", text).apply { description.extras = android.os.PersistableBundle().apply { putBoolean(android.content.ClipDescription.EXTRA_IS_SENSITIVE, true) } }) }
     }
 
     /** On connecting, as KDE Connect: our clipboard with when it changed; the newer one wins. */

@@ -87,6 +87,9 @@ class LinkHub(val context: Context, val settingsRepo: SettingsRepository, val de
     val transfers = MutableStateFlow<Map<String, Engine.Transfer>>(emptyMap())
     /** A device waiting for you to accept or reject pairing (the dialog over the app). */
     val pairPrompt = MutableStateFlow<String?>(null)
+
+    /** A device that was just paired for the first time: the app asks what it may do (see Plugins.NEW_PAIRING_OFF). */
+    val newPairing = MutableStateFlow<String?>(null)
     /** The device the Remote tab controls. */
     val selected = MutableStateFlow<String?>(null)
     val received = MutableStateFlow(0)
@@ -298,13 +301,16 @@ class LinkHub(val context: Context, val settingsRepo: SettingsRepository, val de
             }
             is Event.Paired -> {
                 val info = ev.info
+                // A device that wasn't paired before starts without the powerful plugins (X: asked right after).
+                val fresh = devices.get(info.id)?.cert.isNullOrEmpty()
                 devices.update(info.id) {
-                    it.copy(name = info.name, kind = info.kind, cert = DeviceStore.b64(info.cert), lastIp = info.address.hostAddress ?: "", tcpPort = info.tcpPort, pairedAt = Engine.nowSecs(), lastSeen = Engine.nowSecs())
+                    (if (fresh) it.copy(disabled = (it.disabled + com.vknxworks.linkctrl.data.Plugins.NEW_PAIRING_OFF).distinct()) else it).copy(name = info.name, kind = info.kind, cert = DeviceStore.b64(info.cert), lastIp = info.address.hostAddress ?: "", tcpPort = info.tcpPort, pairedAt = Engine.nowSecs(), lastSeen = Engine.nowSecs())
                 }
                 setDev(info.id) { it.copy(paired = true, pair = PairState.PAIRED, key = null) }
                 notifier.cancel("pair-${info.id}")
                 if (pairPrompt.value == info.id) pairPrompt.value = null
                 toast(context.getString(R.string.paired_with, info.name))
+                if (fresh) newPairing.value = info.id
                 e.setConfig(engineConfig(settings))
                 pluginsConnected(info.id)
             }
@@ -383,7 +389,7 @@ class LinkHub(val context: Context, val settingsRepo: SettingsRepository, val de
         when (p.kind) {
             "kdeconnect.ping" -> ping(id, p)
             "kdeconnect.battery" -> battery.remote(id, p)
-            "kdeconnect.clipboard", "kdeconnect.clipboard.connect" -> if (s.clipboardReceive) clipboard.receive(p)
+            "kdeconnect.clipboard", "kdeconnect.clipboard.connect" -> if (s.clipboardReceive && devices.get(id)?.enabled(com.vknxworks.linkctrl.data.Plugins.CLIPBOARD_RECEIVE) != false) clipboard.receive(p)
             "kdeconnect.share.request" -> if (s.shareReceive) share.receive(id, p, payload)
             "kdeconnect.findmyphone.request" -> if (s.findMyPhone) ring.ring(id)
             "kdeconnect.notification" -> if (s.notifReceive) notifications.fromDevice(id, p, payload)

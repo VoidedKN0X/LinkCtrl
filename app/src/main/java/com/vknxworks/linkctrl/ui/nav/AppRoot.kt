@@ -168,6 +168,7 @@ private fun MainScaffold() {
             }
             PulseStatusBar(LocalCtrlColors.current.isDark)
             PairPrompt()
+            com.vknxworks.linkctrl.ui.devices.NewPairingPrompt()
             FoundItOverlay()
         }
     }

@@ -21,6 +21,16 @@ object Plugins {
     /** The plugins you can turn off per device (keys as on Linux). */
     val KEYS = listOf("battery", "clipboard", "notifications", "share", "ping", "findmyphone", "mpris", "runcommand", "input", "volume", "sms", "telephony", "contacts", "connectivity")
 
+    /**
+     * What a newly paired device may not do until you say so: read and send your text messages, read your
+     * contacts, be controlled from this phone (remote input, run commands) and write to this phone's clipboard.
+     * Asked right after pairing; devices paired before keep what they had.
+     */
+    val NEW_PAIRING_OFF = listOf("sms", "contacts", "input", "runcommand", CLIPBOARD_RECEIVE)
+
+    /** A per-device switch of its own: the other device's clipboard coming to this phone (the "clipboard" plugin covers both ways). */
+    const val CLIPBOARD_RECEIVE = "clipboard_receive"
+
     /** Which per-device plugin a packet type belongs to. */
     fun pluginOf(kind: String): String {
         val k = kind.removePrefix("kdeconnect.").substringBefore('.')

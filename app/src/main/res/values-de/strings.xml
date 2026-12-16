@@ -384,4 +384,9 @@
         <item quantity="one">%1$d Datei</item>
         <item quantity="other">%1$d Dateien</item>
     </plurals>
+    <string name="p_clipboard_receive">Zwischenablage von diesem Gerät</string>
+    <string name="p_clipboard_receive_sub">Was das andere Gerät kopiert, landet in der Zwischenablage dieses Telefons</string>
+    <string name="new_pairing_title">Was darf %1$s?</string>
+    <string name="new_pairing_body">Ein gekoppelter Computer kann viel mit deinem Telefon anstellen, deshalb sind diese für ein neues Gerät aus. Schalte ein, was du möchtest; später kannst du es unter Plugins für dieses Gerät ändern.</string>
+    <string name="done">Fertig</string>
 </resources>

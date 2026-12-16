@@ -384,4 +384,9 @@
         <item quantity="one">%1$d fichier</item>
         <item quantity="other">%1$d fichiers</item>
     </plurals>
+    <string name="p_clipboard_receive">Presse-papiers de cet appareil</string>
+    <string name="p_clipboard_receive_sub">Ce que l\'autre appareil copie arrive dans le presse-papiers de ce téléphone</string>
+    <string name="new_pairing_title">Que peut faire %1$s ?</string>
+    <string name="new_pairing_body">Un ordinateur associé peut faire beaucoup avec votre téléphone ; ces options sont donc désactivées pour un nouvel appareil. Activez ce que vous voulez ; vous pourrez le modifier plus tard dans Plugins pour cet appareil.</string>
+    <string name="done">Terminé</string>
 </resources>

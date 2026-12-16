@@ -20,6 +20,7 @@ Part of the [Ctrl series](#the-ctrl-series) by VKNXWorks. It's the Android versi
 **Plugins** (each one can be turned off for every device in Settings, or per device on its screen)
 - **Share:** send files (several at once, with progress and cancel), text and links; receive files into **Download/LinkCtrl** (or a folder you choose), text to the clipboard and links as a notification (or opened right away). **Share to LinkCtrl** in other apps' share menus, once you turn it on
 - **Clipboard** both ways, with the newest-wins exchange on connecting
+- **A new pairing starts small:** text messages, contacts, remote input, run commands and the computer's clipboard coming to this phone are off for a newly paired device, and LinkCtrl asks about them right after pairing. Change them any time under Plugins.
 - **Notifications:** this phone's notifications go to paired devices from the apps you allow (an allow-list, every app starts off), with or without their text and with the app's icon. The computer can dismiss them, press their buttons and answer chats. Paired devices' notifications show on the phone with their icon, buttons and a reply field; swiping one away here dismisses it there too
 - **Battery:** this phone's charge to paired devices, theirs on the device screen, and a notification when theirs runs low
 - **Ping** both ways, with an optional message

@@ -73,6 +73,7 @@ import com.vknxworks.linkctrl.net.Engine.PairState
 import com.vknxworks.linkctrl.net.Tls
 import com.vknxworks.linkctrl.ui.components.ConfirmDialog
 import com.vknxworks.linkctrl.ui.components.CtrlAlertDialog
+import com.vknxworks.linkctrl.ui.components.CtrlBottomSheet
 import com.vknxworks.linkctrl.ui.components.CtrlButton
 import com.vknxworks.linkctrl.ui.components.CtrlCard
 import com.vknxworks.linkctrl.ui.components.CtrlSecondaryButton
@@ -328,6 +329,7 @@ private data class PluginItem(val key: String, val icon: ImageVector, val title:
 private fun pluginList(): List<PluginItem> = listOf(
     PluginItem("battery", Icons.Outlined.BatteryFull, stringResource(R.string.p_battery), stringResource(R.string.p_battery_sub)),
     PluginItem("clipboard", Icons.Outlined.ContentPaste, stringResource(R.string.p_clipboard), stringResource(R.string.p_clipboard_sub)),
+    PluginItem(Plugins.CLIPBOARD_RECEIVE, Icons.Outlined.ContentPaste, stringResource(R.string.p_clipboard_receive), stringResource(R.string.p_clipboard_receive_sub)),
     PluginItem("notifications", Icons.Outlined.Notifications, stringResource(R.string.p_notifications), stringResource(R.string.p_notifications_sub)),
     PluginItem("share", Icons.Outlined.Share, stringResource(R.string.p_share), stringResource(R.string.p_share_sub)),
     PluginItem("ping", Icons.Outlined.NotificationsActive, stringResource(R.string.ping), stringResource(R.string.p_ping_sub)),
@@ -364,6 +366,31 @@ fun PairPrompt() {
         dismissButton = { TextButton(onClick = { hub.rejectPair(d.id) }) { Text(stringResource(R.string.reject), color = CtrlColors.Text) } },
         guard = true,
     )
+}
+
+@OptIn(androidx.compose.material3.ExperimentalMaterial3Api::class)
+/** Right after a first pairing: what the new device may do. The powerful plugins start off (Plugins.NEW_PAIRING_OFF). */
+@Composable
+fun NewPairingPrompt() {
+    val c = LocalContext.current.container
+    val hub = c.hub
+    val id by hub.newPairing.collectAsStateWithLifecycle()
+    val known by c.devices.list.collectAsStateWithLifecycle()
+    val k = id?.let { i -> known.firstOrNull { it.id == i } } ?: return
+    if (lockCovering(c.vault)) return
+    val items = pluginList().filter { it.key in Plugins.NEW_PAIRING_OFF }
+    CtrlBottomSheet(onDismissRequest = { hub.newPairing.value = null }, sheetState = androidx.compose.material3.rememberModalBottomSheetState(skipPartiallyExpanded = true)) {
+        Column(Modifier.verticalScroll(rememberScrollState()).navigationBarsPadding().padding(bottom = 16.dp)) {
+            Text(stringResource(R.string.new_pairing_title, k.name), style = MaterialTheme.typography.titleLarge, modifier = Modifier.padding(horizontal = 24.dp))
+            Text(stringResource(R.string.new_pairing_body), style = MaterialTheme.typography.bodyMedium, color = CtrlColors.Muted, modifier = Modifier.padding(horizontal = 24.dp, vertical = 8.dp))
+            Group {
+                for ((key, icon, title, sub) in items) {
+                    GroupSwitch(title, sub, checked = k.enabled(key), icon = icon) { hub.setPluginEnabled(k.id, key, it) }
+                }
+            }
+            CtrlButton(stringResource(R.string.done), onClick = { hub.newPairing.value = null }, modifier = Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 12.dp))
+        }
+    }
 }
 
 /** A paired device is ringing this phone: a big "Found it" over everything. */

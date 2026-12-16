@@ -380,4 +380,9 @@
         <item quantity="one">%1$d bestand</item>
         <item quantity="other">%1$d bestanden</item>
     </plurals>
+    <string name="p_clipboard_receive">Klembord van dit apparaat</string>
+    <string name="p_clipboard_receive_sub">Wat het andere apparaat kopieert, komt op het klembord van deze telefoon</string>
+    <string name="new_pairing_title">Wat mag %1$s doen?</string>
+    <string name="new_pairing_body">Een gekoppelde computer kan veel met je telefoon, dus voor een nieuw apparaat staan deze uit. Zet aan wat je wilt; je kunt het later wijzigen onder Plug-ins voor dit apparaat.</string>
+    <string name="done">Klaar</string>
 </resources>

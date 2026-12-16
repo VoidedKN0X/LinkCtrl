@@ -4,6 +4,18 @@ What changed in each LinkCtrl release. Every release on the [Releases page](http
 
 To publish a new version: bump `versionCode` and `versionName` in `app/build.gradle.kts`, add a section here, and push to `main`. Pushes without a version bump only build; they don't make a release.
 
+## v0.1.2 (2026-12-16)
+
+### Security
+- **A newly paired computer starts with less.** Text messages, contacts, remote input, run commands and the computer's clipboard coming to this phone are off for a new pairing. Right after pairing LinkCtrl asks "What may this device do?", about five taps once per new computer. Devices you paired before keep exactly what they had.
+- New per-device switch **Clipboard from this device**: whether what the other device copies comes to this phone's clipboard.
+- Text LinkCtrl puts on the clipboard is marked sensitive, so Android shows no preview of it.
+- The keyboard is asked not to learn from what you type in LinkCtrl. Words it already knows are still suggested.
+- Releases are signed with APK Signature Scheme v3 as well as v2, with the same key: updates install as before.
+
+### Fixed
+- Single-line texts end in an ellipsis or shrink instead of being cut off; tiles next to each other are the same height, and a tile's second line may wrap.
+
 ## v0.1.1 (2026-12-15)
 
 ### Changed

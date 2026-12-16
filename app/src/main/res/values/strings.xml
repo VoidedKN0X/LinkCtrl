@@ -413,4 +413,9 @@
         <item quantity="one">%1$d file</item>
         <item quantity="other">%1$d files</item>
     </plurals>
+    <string name="p_clipboard_receive">Clipboard from this device</string>
+    <string name="p_clipboard_receive_sub">What the other device copies comes to this phone\'s clipboard</string>
+    <string name="new_pairing_title">What may %1$s do?</string>
+    <string name="new_pairing_body">A paired computer can do a lot with your phone, so these start off for a new device. Turn on what you want; you can change it later under Plugins for this device.</string>
+    <string name="done">Done</string>
 </resources>
