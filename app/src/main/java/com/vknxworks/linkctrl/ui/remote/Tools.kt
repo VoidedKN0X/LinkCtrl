@@ -59,6 +59,7 @@ import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.vknxworks.linkctrl.R
@@ -211,7 +212,7 @@ private fun Key(label: String, modifier: Modifier, on: Boolean = false, onClick:
             .border(1.dp, CtrlColors.ControlOutline, RoundedCornerShape(12.dp))
             .clickable(onClick = onClick),
         contentAlignment = Alignment.Center,
-    ) { Text(label, style = MaterialTheme.typography.labelLarge, color = if (on) PulseColors.TabInk else CtrlColors.Text, maxLines = 1) }
+    ) { Text(label, style = MaterialTheme.typography.labelLarge, color = if (on) PulseColors.TabInk else CtrlColors.Text, maxLines = 1, overflow = TextOverflow.Ellipsis) }
 }
 
 /** Typing: what you type in the field goes to the computer key by key. */
