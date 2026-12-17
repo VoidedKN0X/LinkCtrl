@@ -10,6 +10,15 @@ Part of the [Ctrl series](#the-ctrl-series) by VKNXWorks. It's the Android versi
 
 <a href="https://apps.obtainium.imranr.dev/redirect?r=obtainium://add/https://github.com/VoidedKN0X/LinkCtrl"><img src=".github/assets/badge_obtainium.png" alt="Get it on Obtainium" height="80"></a> <a href="https://voidedkn0x.github.io/CtrlF-Droid/"><img src=".github/assets/badge_ctrlf-droid.png" alt="Get it from our F-Droid repo" height="80"></a>
 
+## Screenshots
+
+<p>
+<img src=".github/assets/screenshots/1-devices.png" width="200" alt="Devices">
+<img src=".github/assets/screenshots/2-remote.png" width="200" alt="Remote">
+<img src=".github/assets/screenshots/3-device.png" width="200" alt="Device">
+<img src=".github/assets/screenshots/4-touchpad.png" width="200" alt="Touchpad">
+</p>
+
 ## Features
 
 **Connection and pairing**
