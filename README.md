@@ -72,16 +72,6 @@ If the Obtainium button doesn't open the app, add `https://github.com/VoidedKN0X
 
 **Messages and calls:** Android only lets apps installed through an app store (F-Droid, Obtainium) ask for SMS and call-log access straight away. If you installed the APK from your browser and the permission prompt doesn't appear, open Settings > Apps > LinkCtrl, tap ⋮ > **Allow restricted settings**, and try again.
 
-## Getting started
-
-1. Open KDE Connect, GSConnect or Valent on your computer, on the same Wi-Fi as the phone.
-2. Open LinkCtrl. The **Devices** tab shows this phone (name, address, whether others can see it) and the devices nearby. Tap the computer and **Pair**, or pair from the computer; check that both screens show the same key and accept.
-3. On the device's screen: send files or text, send the clipboard, ring it, ping it, and open the touchpad, presenter, commands or volume. The **Remote** tab has the computer's music and the same controls.
-4. For this phone's notifications and media on the computer: **Settings > Notifications > Notification access**, then allow the apps you want under **Apps allowed to send**.
-5. To stay connected with the app closed, turn on **Settings > Background > Run in the background**.
-
-Settings and About are behind your profile picture at the top right of every tab.
-
 ## Is it safe to install?
 
 - **Open source.** All of LinkCtrl's code is in this repo, under the GPL-3.0 licence. Anyone can read it.
@@ -121,6 +111,16 @@ Settings and About are behind your profile picture at the top right of every tab
 
 See [Privacy](#privacy) for what happens to your data.
 
+## Getting started
+
+1. Open KDE Connect, GSConnect or Valent on your computer, on the same Wi-Fi as the phone.
+2. Open LinkCtrl. The **Devices** tab shows this phone (name, address, whether others can see it) and the devices nearby. Tap the computer and **Pair**, or pair from the computer; check that both screens show the same key and accept.
+3. On the device's screen: send files or text, send the clipboard, ring it, ping it, and open the touchpad, presenter, commands or volume. The **Remote** tab has the computer's music and the same controls.
+4. For this phone's notifications and media on the computer: **Settings > Notifications > Notification access**, then allow the apps you want under **Apps allowed to send**.
+5. To stay connected with the app closed, turn on **Settings > Background > Run in the background**.
+
+Settings and About are behind your profile picture at the top right of every tab.
+
 ## App lock
 
 Turn it on under **Settings > Privacy and security > App lock** (tap your profile picture at the top right, then **Settings**). It's off until you turn it on.
@@ -144,6 +144,10 @@ Turn it on under **Settings > Privacy and security > App lock** (tap your profil
 - **At rest:** this phone's private key and the list of paired devices are sealed with AES-256-GCM, with a key protected by the phone's secure hardware. Settings are an ordinary file.
 - LinkCtrl is left out of Android's cloud backup and its phone-to-phone transfer, so nothing leaves the phone that way.
 - The Support, Report a bug, Source code and Licence links on the You page open in your browser, only when you tap them.
+
+## Security
+
+Found a security problem? Please don't open a public issue: [report it privately](https://github.com/VoidedKN0X/LinkCtrl/security/advisories/new). [SECURITY.md](SECURITY.md) says what counts, which versions get fixes and how releases are built and protected.
 
 ## What LinkCtrl can't do on Android
 
