@@ -21,7 +21,7 @@ import org.junit.Test
  * cancelling, unpairing, and a device that shows a different certificate than the pinned one.
  */
 class EngineTest {
-    private class Side(val name: String, udp: Int, peerUdp: Int, tcp: Int, payload: Int, val dir: File, trusted: Map<String, ByteArray> = emptyMap(), val id: Identity = Identity.generate()) {
+    private class Side(val name: String, udp: Int, peerUdp: Int, tcp: Int, payload: Int, val dir: File, trusted: Map<String, ByteArray> = emptyMap(), val id: Identity = Identity.generate(), announces: Boolean = true) {
         val events = LinkedBlockingQueue<Engine.Event>()
         val config = Engine.Config(
             name = name,
@@ -32,7 +32,7 @@ class EngineTest {
             tcpPorts = tcp..tcp,
             payloadPorts = payload..payload + 3,
             broadcast = false,
-            targets = listOf(InetAddress.getByName("127.0.0.1")),
+            targets = if (announces) listOf(InetAddress.getByName("127.0.0.1")) else emptyList(),
             incoming = listOf("kdeconnect.ping", Engine.SHARE),
             outgoing = listOf("kdeconnect.ping", Engine.SHARE),
             allowLoopback = true,
@@ -85,12 +85,16 @@ class EngineTest {
 
     private fun pair(base: Int): Pair<Side, Side> {
         val a = Side("Phone A", base, base + 1, base + 10, base + 20, File(tmp, "a").apply { mkdirs() })
-        val b = Side("Computer B", base + 1, base, base + 11, base + 30, File(tmp, "b").apply { mkdirs() })
+        val b = Side("Computer B", base + 1, base, base + 11, base + 30, File(tmp, "b").apply { mkdirs() }, announces = false)
         b.engine.start().also { started += b.engine }
         b.await<Engine.Event.Listening>()
+        // B hears A only once its UDP socket is there (it opens right after Listening).
+        val udp = Engine::class.java.getDeclaredField("udp").apply { isAccessible = true }
+        val end = System.nanoTime() + 5_000_000_000L
+        while (udp.get(b.engine) == null && System.nanoTime() < end) Thread.sleep(5)
         a.engine.start().also { started += a.engine }
         a.await<Engine.Event.Listening>()
-        // A announces to B's UDP port; B connects to A.
+        // Only A announces, so B connects to A and there is one link: with two at once, one is closed again and what was sent on it is lost.
         val ca = a.await<Engine.Event.Connected>()
         val cb = b.await<Engine.Event.Connected>()
         assertEquals(b.id.deviceId, ca.info.id)
@@ -163,6 +167,62 @@ class EngineTest {
         a.engine.cancelPair(bid)
         assertEquals(Engine.PairFailure.CANCELLED, b.await<Engine.Event.PairFailed>().reason)
         assertFalse(a.engine.isTrusted(bid))
+    }
+
+    /** Makes every send from [this] engine's links pause right after the packet is on its way: the other side's answer arrives first. */
+    private fun Engine.pauseAfterSending() {
+        fun Any.field(name: String) = javaClass.getDeclaredField(name).apply { isAccessible = true }
+        for (peer in (field("peers").get(this) as Map<*, *>).values) {
+            val link = peer!!.field("link").get(peer)!!
+            val field = link.field("queue")
+            @Suppress("UNCHECKED_CAST")
+            val real = field.get(link) as LinkedBlockingQueue<ByteArray>
+            field.set(
+                link,
+                object : LinkedBlockingQueue<ByteArray>() {
+                    override fun offer(e: ByteArray): Boolean = real.offer(e).also { Thread.sleep(300) }
+                    override fun poll(timeout: Long, unit: TimeUnit): ByteArray? = real.poll(timeout, unit)
+                },
+            )
+        }
+    }
+
+    /**
+     * The other device may answer a decline as soon as it arrives: this side must have its own new state by then,
+     * or the new request is lost.
+     */
+    @Test
+    fun askedAgainRightAfterDeclining() {
+        val (a, b) = pair(28736)
+        val bid = b.id.deviceId
+        val aid = a.id.deviceId
+        a.engine.requestPair(bid)
+        b.await<Engine.Event.PairRequest>()
+        b.engine.pauseAfterSending()
+        val decline = Thread { b.engine.cancelPair(aid) }.apply { start() }
+        assertEquals(Engine.PairFailure.DECLINED, a.await<Engine.Event.PairFailed>().reason)
+        a.engine.requestPair(bid)
+        b.await<Engine.Event.PairRequest>(5)
+        decline.join()
+        assertEquals(Engine.PairState.REQUESTED_BY_PEER, b.engine.pairState(aid))
+    }
+
+    /** The same for accepting: a packet that comes at once must not be answered with "not paired". */
+    @Test
+    fun packetRightAfterAccepting() {
+        val (a, b) = pair(28756)
+        val bid = b.id.deviceId
+        val aid = a.id.deviceId
+        a.engine.requestPair(bid)
+        b.await<Engine.Event.PairRequest>()
+        b.engine.pauseAfterSending()
+        val accept = Thread { b.engine.acceptPair(aid) }.apply { start() }
+        a.await<Engine.Event.Paired>()
+        assertTrue(a.engine.send(bid, Packet.of("kdeconnect.ping")))
+        b.await<Engine.Event.Received>(5) { it.packet.kind == "kdeconnect.ping" }
+        accept.join()
+        assertEquals(Engine.PairState.PAIRED, a.engine.pairState(bid))
+        assertEquals(Engine.PairState.PAIRED, b.engine.pairState(aid))
     }
 
     @Test

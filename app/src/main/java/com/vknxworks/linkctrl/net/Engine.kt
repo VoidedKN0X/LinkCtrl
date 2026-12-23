@@ -611,13 +611,14 @@ class Engine(
         runCatching {
             timer.schedule({
                 val expired = synchronized(lock) {
-                    peers[id]?.let { it.pairGen == generation && (it.pair == PairState.REQUESTED || it.pair == PairState.REQUESTED_BY_PEER) } == true
+                    val waiting = peers[id]?.let { it.pairGen == generation && (it.pair == PairState.REQUESTED || it.pair == PairState.REQUESTED_BY_PEER) } == true
+                    if (waiting) {
+                        setPair(id, PairState.NOT_PAIRED)
+                        sendRaw(id, Packet.of(Packet.PAIR, "pair" to false))
+                    }
+                    waiting
                 }
-                if (expired) {
-                    sendRaw(id, Packet.of(Packet.PAIR, "pair" to false))
-                    setPair(id, PairState.NOT_PAIRED)
-                    emit(Event.PairFailed(id, PairFailure.TIMED_OUT))
-                }
+                if (expired) emit(Event.PairFailed(id, PairFailure.TIMED_OUT))
             }, PAIR_TIMEOUT_MS, TimeUnit.MILLISECONDS)
         }
     }
@@ -647,81 +648,89 @@ class Engine(
         return verificationKey(id)
     }
 
+    // The answers below change our own state and send the packet as one step (sending only puts it in the link's
+    // queue): the other device can react the moment it arrives, and must then find the new state here.
+
     fun acceptPair(id: String): Boolean {
-        if (pairState(id) != PairState.REQUESTED_BY_PEER) return false
-        if (!sendRaw(id, Packet.of(Packet.PAIR, "pair" to true))) {
-            setPair(id, PairState.NOT_PAIRED)
-            emit(Event.PairFailed(id, PairFailure.UNREACHABLE))
-            return false
+        synchronized(lock) {
+            if (pairState(id) != PairState.REQUESTED_BY_PEER) return false
+            val info = if (sendRaw(id, Packet.of(Packet.PAIR, "pair" to true))) trust(id) else null
+            if (info == null) setPair(id, PairState.NOT_PAIRED)
+            // Still inside the step, so that nothing the device sends is passed on before Paired (the listener only queues it).
+            emit(if (info != null) Event.Paired(info) else Event.PairFailed(id, PairFailure.UNREACHABLE))
+            return info != null
         }
-        paired(id)
-        return true
     }
 
     /** Declines a request, or stops waiting for an answer to ours. */
     fun cancelPair(id: String) {
-        val s = pairState(id)
-        if (s == PairState.REQUESTED || s == PairState.REQUESTED_BY_PEER) {
-            sendRaw(id, Packet.of(Packet.PAIR, "pair" to false))
-            setPair(id, PairState.NOT_PAIRED)
+        synchronized(lock) {
+            val s = pairState(id)
+            if (s == PairState.REQUESTED || s == PairState.REQUESTED_BY_PEER) {
+                setPair(id, PairState.NOT_PAIRED)
+                sendRaw(id, Packet.of(Packet.PAIR, "pair" to false))
+            }
         }
     }
 
     /** Forgets the device (and tells it, when it's connected). */
     fun unpair(id: String) {
-        sendRaw(id, Packet.of(Packet.PAIR, "pair" to false))
-        synchronized(lock) { trusted.remove(id) }
-        setPair(id, PairState.NOT_PAIRED)
+        synchronized(lock) {
+            trusted.remove(id)
+            setPair(id, PairState.NOT_PAIRED)
+            sendRaw(id, Packet.of(Packet.PAIR, "pair" to false))
+        }
         emit(Event.Unpaired(id))
     }
 
-    private fun paired(id: String) {
+    /** Marks the connected device as paired and keeps its certificate. */
+    private fun trust(id: String): DeviceInfo? = synchronized(lock) {
+        val info = peers[id]?.info ?: return null
         setPair(id, PairState.PAIRED)
-        val info = info(id) ?: return
-        synchronized(lock) { trusted[id] = info.cert }
-        emit(Event.Paired(info))
+        trusted[id] = info.cert
+        info
     }
 
     private fun pairPacket(id: String, p: Packet) {
-        val wants = p.bool("pair")
+        val events = mutableListOf<Event>()
+        synchronized(lock) { pairPacket(id, p, events) }
+        events.forEach(::emit)
+    }
+
+    /** Works out what a pairing packet changes, with the lock held; what there is to tell goes into [events]. */
+    private fun pairPacket(id: String, p: Packet, events: MutableList<Event>) {
         val state = pairState(id)
-        if (wants) {
+        if (p.bool("pair")) {
             when (state) {
-                PairState.REQUESTED -> paired(id)
+                PairState.REQUESTED -> trust(id)?.let { events += Event.Paired(it) }
                 PairState.REQUESTED_BY_PEER -> {}
                 PairState.PAIRED, PairState.NOT_PAIRED -> {
                     // Accepts carry no timestamp; a request while paired means the other side forgot us.
                     if (state == PairState.PAIRED) {
                         if (!p.has("timestamp")) return
-                        synchronized(lock) { trusted.remove(id) }
-                        emit(Event.Unpaired(id))
+                        trusted.remove(id)
+                        events += Event.Unpaired(id)
                     }
                     val ts = p.int("timestamp") ?: return
                     if (kotlin.math.abs(ts - nowSecs()) > PAIR_CLOCK_SKEW) {
                         setPair(id, PairState.NOT_PAIRED)
-                        emit(Event.PairFailed(id, PairFailure.CLOCK_SKEW))
+                        events += Event.PairFailed(id, PairFailure.CLOCK_SKEW)
                         return
                     }
                     val g = setPair(id, PairState.REQUESTED_BY_PEER, ts) ?: return
                     pairTimer(id, g)
-                    emit(Event.PairRequest(id, verificationKey(id) ?: ""))
+                    events += Event.PairRequest(id, verificationKey(id) ?: "")
                 }
             }
         } else {
+            if (state != PairState.NOT_PAIRED) setPair(id, PairState.NOT_PAIRED)
             when (state) {
                 PairState.NOT_PAIRED -> {}
-                PairState.REQUESTED -> {
-                    setPair(id, PairState.NOT_PAIRED)
-                    emit(Event.PairFailed(id, PairFailure.DECLINED))
-                }
-                PairState.REQUESTED_BY_PEER -> {
-                    setPair(id, PairState.NOT_PAIRED)
-                    emit(Event.PairFailed(id, PairFailure.CANCELLED))
-                }
+                PairState.REQUESTED -> events += Event.PairFailed(id, PairFailure.DECLINED)
+                PairState.REQUESTED_BY_PEER -> events += Event.PairFailed(id, PairFailure.CANCELLED)
                 PairState.PAIRED -> {
-                    synchronized(lock) { trusted.remove(id) }
-                    setPair(id, PairState.NOT_PAIRED)
-                    emit(Event.Unpaired(id))
+                    trusted.remove(id)
+                    events += Event.Unpaired(id)
                 }
             }
         }
