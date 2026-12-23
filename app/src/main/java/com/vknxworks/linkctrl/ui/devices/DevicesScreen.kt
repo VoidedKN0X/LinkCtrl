@@ -62,7 +62,9 @@ import com.vknxworks.linkctrl.ui.components.StatusTag
 import com.vknxworks.linkctrl.ui.components.TabTitle
 import com.vknxworks.linkctrl.ui.components.bottomClearance
 import com.vknxworks.linkctrl.ui.nav.DeviceRoute
+import com.vknxworks.linkctrl.ui.nav.DevicesRoute
 import com.vknxworks.linkctrl.ui.nav.LocalNavigator
+import com.vknxworks.linkctrl.ui.nav.rememberTabScrollState
 import com.vknxworks.linkctrl.ui.theme.CtrlColors
 import com.vknxworks.linkctrl.ui.theme.CtrlHeroRing
 import com.vknxworks.linkctrl.ui.theme.CtrlType
@@ -122,7 +124,7 @@ fun DevicesScreen() {
     var notifAllowed by remember { mutableStateOf(context.checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED) }
     val askNotif = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { notifAllowed = it }
 
-    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).statusBarsPadding().bottomClearance()) {
+    Column(Modifier.fillMaxSize().verticalScroll(rememberTabScrollState(DevicesRoute)).statusBarsPadding().bottomClearance()) {
         TabTitle(stringResource(R.string.tab_devices), trailing = {
             CtrlSquareButton(Icons.Outlined.Refresh, stringResource(R.string.look_for_devices), onClick = {
                 hub.announce()

@@ -74,8 +74,10 @@ import com.vknxworks.linkctrl.ui.devices.Tool
 import com.vknxworks.linkctrl.ui.devices.ToolGrid
 import com.vknxworks.linkctrl.ui.nav.CommandsRoute
 import com.vknxworks.linkctrl.ui.nav.LocalNavigator
+import com.vknxworks.linkctrl.ui.nav.RemoteRoute
 import com.vknxworks.linkctrl.ui.nav.TouchpadRoute
 import com.vknxworks.linkctrl.ui.nav.VolumeRoute
+import com.vknxworks.linkctrl.ui.nav.rememberTabScrollState
 import com.vknxworks.linkctrl.ui.theme.CtrlColors
 import com.vknxworks.linkctrl.ui.theme.CtrlType
 import com.vknxworks.linkctrl.ui.theme.Gutter
@@ -102,7 +104,7 @@ fun RemoteScreen() {
     val reach = list.filter { it.paired && it.connected }
     val target = reach.firstOrNull { it.id == selected } ?: reach.firstOrNull { it.can("kdeconnect.mpris.request") } ?: reach.firstOrNull()
 
-    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).statusBarsPadding().bottomClearance()) {
+    Column(Modifier.fillMaxSize().verticalScroll(rememberTabScrollState(RemoteRoute)).statusBarsPadding().bottomClearance()) {
         TabTitle(stringResource(R.string.tab_remote))
         if (target == null) {
             MessageView(Icons.Outlined.DevicesOther, stringResource(R.string.remote_none), stringResource(R.string.remote_none_body))
