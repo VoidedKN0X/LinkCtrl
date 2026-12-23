@@ -4,6 +4,13 @@ What changed in each LinkCtrl release. Every release on the [Releases page](http
 
 To publish a new version: bump `versionCode` and `versionName` in `app/build.gradle.kts`, add a section here, and push to `main`. Pushes without a version bump only build; they don't make a release.
 
+## v0.1.3 (2026-12-23)
+
+Checked before this release was published, with test builds on a Samsung Galaxy S9: updating from 0.1.2 with the app lock on, and going back to the top on Devices (bar and side rail) and Remote (side rail). No other device was involved: the app was kept off the network.
+
+### Fixed
+- **Tap the tab you're on to go back to the top** of its page, in the bar at the bottom and in the side rail in landscape. Until now that did nothing.
+
 ## v0.1.2 (2026-12-16)
 
 ### Security
