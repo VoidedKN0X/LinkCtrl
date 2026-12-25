@@ -21,6 +21,7 @@ import androidx.compose.material.icons.outlined.Add
 import androidx.compose.material.icons.automirrored.outlined.KeyboardArrowRight
 import androidx.compose.material.icons.outlined.Computer
 import androidx.compose.material.icons.outlined.Laptop
+import androidx.compose.material.icons.outlined.Lock
 import androidx.compose.material.icons.outlined.NotificationsOff
 import androidx.compose.material.icons.outlined.PhoneAndroid
 import androidx.compose.material.icons.outlined.Refresh
@@ -123,6 +124,12 @@ fun DevicesScreen() {
     val ips = remember(port, list.size, tick) { hub.localAddresses() }
     var notifAllowed by remember { mutableStateOf(context.checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED) }
     val askNotif = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { notifAllowed = it }
+
+    val unreadable by hub.unreadable.collectAsStateWithLifecycle()
+    if (unreadable) {
+        UnreadablePage(hub)
+        return
+    }
 
     Column(Modifier.fillMaxSize().verticalScroll(rememberTabScrollState(DevicesRoute)).statusBarsPadding().bottomClearance()) {
         TabTitle(stringResource(R.string.tab_devices), trailing = {
@@ -253,4 +260,25 @@ fun AddAddressDialog(onDone: () -> Unit) {
         },
         dismissButton = { TextButton(onClick = onDone) { Text(stringResource(R.string.cancel), color = CtrlColors.Text) } },
     )
+}
+
+/** The paired devices and this phone's identity can't be opened: why, what to try, and starting again as your own choice. */
+@Composable
+private fun UnreadablePage(hub: com.vknxworks.linkctrl.link.LinkHub) {
+    val mayStart by hub.mayStartAgain.collectAsStateWithLifecycle()
+    var asking by remember { mutableStateOf(false) }
+    Column(Modifier.fillMaxSize().verticalScroll(rememberTabScrollState(DevicesRoute)).statusBarsPadding().bottomClearance()) {
+        TabTitle(stringResource(R.string.tab_devices))
+        com.vknxworks.linkctrl.ui.components.MessageView(
+            Icons.Outlined.Lock, stringResource(R.string.unreadable_title), stringResource(R.string.unreadable_body),
+            actionLabel = stringResource(R.string.unreadable_try), onAction = { hub.tryAgain() },
+        )
+        if (mayStart) com.vknxworks.linkctrl.ui.components.CtrlSecondaryButton(onClick = { asking = true }, modifier = Modifier.fillMaxWidth().padding(horizontal = Gutter)) { Text(stringResource(R.string.unreadable_start)) }
+    }
+    if (asking) {
+        com.vknxworks.linkctrl.ui.components.ConfirmDialog(
+            stringResource(R.string.unreadable_start_title), stringResource(R.string.unreadable_start_body), stringResource(R.string.unreadable_start),
+            onDismiss = { asking = false }, onConfirm = { asking = false; hub.startAgain() },
+        )
+    }
 }

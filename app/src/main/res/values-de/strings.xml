@@ -50,6 +50,7 @@
     <string name="lock_pin_too_easy">Zu leicht zu erraten. Wähle eine weniger offensichtliche PIN.</string>
     <string name="lock_pin_mismatch">Die PINs stimmen nicht überein. Fang noch einmal an.</string>
     <string name="lock_save_failed">PIN konnte nicht gespeichert werden. Versuche es erneut.</string>
+    <string name="lock_off_failed">Die Sperre konnte nicht ausgeschaltet werden und ist noch an. Versuche es noch einmal.</string>
     <string name="lock_ok">OK</string>
     <string name="lock_next">Weiter</string>
     <string name="lock_done">Fertig</string>
@@ -389,4 +390,39 @@
     <string name="new_pairing_title">Was darf %1$s?</string>
     <string name="new_pairing_body">Ein gekoppelter Computer kann viel mit deinem Telefon anstellen, deshalb sind diese für ein neues Gerät aus. Schalte ein, was du möchtest; später kannst du es unter Plugins für dieses Gerät ändern.</string>
     <string name="done">Fertig</string>
+
+    <string name="unreadable_title">Deine gekoppelten Geräte lassen sich nicht öffnen</string>
+    <string name="unreadable_body">Die gekoppelten Geräte und die Identität, an der sie dieses Smartphone erkennen, sind verschlüsselt gespeichert, und der sichere Speicher des Smartphones gibt den Schlüssel nicht heraus. Das kann nach einem Update des Smartphones passieren. Es wurde nichts gelöscht oder geändert, und LinkCtrl versucht es weiter. Bis dahin verbindet sich LinkCtrl nicht. Ein Neustart des Smartphones kann auch helfen.</string>
+    <string name="unreadable_notify">LinkCtrl verbindet sich gerade nicht: Der sichere Speicher des Smartphones gibt den Schlüssel nicht heraus. Es wurde nichts gelöscht. Tippe, um LinkCtrl zu öffnen.</string>
+    <string name="unreadable_try">Erneut versuchen</string>
+    <string name="unreadable_start">Neu beginnen</string>
+    <string name="unreadable_start_title">Ohne deine Geräte neu beginnen?</string>
+    <string name="unreadable_start_body">Tu das nur, wenn erneutes Versuchen nicht hilft. Dieses Smartphone bekommt eine neue Identität, also muss jedes Gerät neu gekoppelt werden. Was sich nicht öffnen lässt, bleibt auf diesem Smartphone; ohne den Schlüssel kann kein App-Update es öffnen. Funktioniert der Schlüssel wieder, bevor du etwas koppelst, kommen deine Geräte von selbst zurück.</string>
+    <string name="not_saved">Nicht gespeichert: Der Speicher des Smartphones ist voll, oder der sichere Speicher gibt den Schlüssel nicht heraus</string>
+    <string name="lock_key_lost">Deine PIN ist nicht falsch: Dieses Smartphone kann den sicheren Schlüssel dahinter nicht mehr verwenden. Das kann nach einem Update des Smartphones passieren. Es wurde nichts gelöscht.</string>
+    <string name="lock_key_lost_fingerprint">Entsperre mit deinem Fingerabdruck und wähle dann erneut eine PIN. Es darf dieselbe sein.</string>
+    <string name="lock_key_lost_forgot">Ein späteres Telefon-Update kann den Schlüssel zurückbringen. Ohne ihn hilft nur \"PIN vergessen?\"; dort steht zuerst, was gelöscht wird.</string>
+    <string name="lock_key_lost_reset">Du kannst die Sperre zurücksetzen und deine Daten behalten.</string>
+    <string name="lock_key_still_lost">Der Schlüssel ist weiterhin nicht verwendbar.</string>
+    <string name="lock_lost_fingerprint_changed">Auf diesem Smartphone wurde ein Fingerabdruck hinzugefügt oder entfernt, deshalb kann auch der Fingerabdruck die Sperre nicht öffnen.</string>
+    <string name="lock_lost_fingerprint_failed">Dein Fingerabdruck konnte die Sperre nicht öffnen. Es wurde nichts geändert. Versuche es erneut oder starte zuerst das Smartphone neu.</string>
+    <string name="lock_no_answer">Der sichere Speicher des Smartphones hat nicht geantwortet, deshalb konnte deine PIN nicht geprüft werden. Das zählt nicht als Fehlversuch. Versuche es gleich noch einmal. Passiert das immer wieder, starte das Smartphone neu.</string>
+    <string name="lock_renew_intro">Der Fingerabdruck hat die Sperre geöffnet, und nichts ging verloren. Wähle eine PIN mit mindestens %1$d Ziffern; dieselbe wie bisher ist in Ordnung.</string>
+    <string name="lock_renew_intro_reset">Wähle eine PIN mit mindestens %1$d Ziffern; dieselbe wie zuvor ist in Ordnung.</string>
+    <string name="lock_renew_title">Wähle deine PIN erneut</string>
+    <string name="lock_reset_keep">Sperre zurücksetzen, Daten behalten</string>
+    <string name="lock_reset_keep_body">Alles, was LinkCtrl speichert, bleibt. Nur das Entsperren per Fingerabdruck geht aus (in den Einstellungen wieder einschalten). Du bestätigst mit der Displaysperre deines Telefons und wählst dann eine neue PIN.</string>
+    <string name="lock_reset_keep_confirm">Zurücksetzen</string>
+    <string name="lock_try_again">Erneut versuchen</string>
+    <string name="lock_try_pin">Trotzdem die PIN eingeben</string>
+    <string name="lock_erase_failed">Die App-Sperre ist noch an: Etwas konnte nicht gelöscht werden. Versuche es erneut oder lösche den Speicher von LinkCtrl in den Android-Einstellungen.</string>
+    <string name="settings_unreadable">Deine Einstellungen können nicht gelesen werden</string>
+    <string name="settings_unreadable_body">Die Datei mit deinen Einstellungen ist beschädigt oder leer. Es wurde nichts geändert. Solange sie nicht gelesen werden kann, gelten die Standardeinstellungen, wobei alles eingeschaltet ist, was etwas verbirgt oder schützt, und Änderungen an Einstellungen werden nicht gespeichert.</string>
+    <string name="settings_unreadable_try_again">Erneut versuchen</string>
+    <string name="settings_unreadable_start_over">Neu beginnen</string>
+    <string name="settings_unreadable_still">Die Einstellungen können immer noch nicht gelesen werden.</string>
+    <string name="settings_unreadable_sure">Mit den Standardeinstellungen neu beginnen?</string>
+    <string name="settings_unreadable_sure_body">Deine eigenen Einstellungen musst du neu vornehmen. Optionen wie „In Screenshots verbergen“ sind dann aus. Die beschädigte Datei wird aufbewahrt.</string>
+    <string name="settings_unreadable_back">Zurück</string>
+    <string name="settings_unreadable_failed">Das hat nicht geklappt.</string>
 </resources>

@@ -10,7 +10,7 @@ import android.provider.OpenableColumns
 import android.widget.Toast
 import com.vknxworks.linkctrl.R
 import com.vknxworks.linkctrl.data.DeviceStore
-import com.vknxworks.linkctrl.data.IdentityStore
+import com.vknxworks.linkctrl.data.LinkData
 import com.vknxworks.linkctrl.data.Plugins
 import com.vknxworks.linkctrl.data.RemoteCommand
 import com.vknxworks.linkctrl.data.RemoteMedia
@@ -63,7 +63,8 @@ data class Dev(
  * all the time with "Run in the background", from the foreground service), keeps what the screens show,
  * and hands paired devices' packets to the plugins. Everything here happens on the main thread.
  */
-class LinkHub(val context: Context, val settingsRepo: SettingsRepository, val devices: DeviceStore, private val identities: IdentityStore, val scope: CoroutineScope) {
+class LinkHub(val context: Context, val settingsRepo: SettingsRepository, private val data: LinkData, val scope: CoroutineScope) {
+    val devices: DeviceStore = data.devices
     val main = Handler(Looper.getMainLooper())
     val notifier = Notifier(context)
     private val io = Executors.newSingleThreadExecutor { r -> Thread(r, "linkctrl-io").apply { isDaemon = true } }
@@ -77,6 +78,14 @@ class LinkHub(val context: Context, val settingsRepo: SettingsRepository, val de
     /** False when the identity couldn't be saved (paired devices would have to pair again after a restart). */
     var identitySaved = true
         private set
+
+    /**
+     * This phone's identity and the paired devices can't be opened (the phone's secure storage doesn't give the key).
+     * The engine stays off then: with another identity no paired device would know this phone.
+     */
+    val unreadable = MutableStateFlow(false)
+    private var tries = 0
+    private val retry = Runnable { if (unreadable.value) ensure() }
 
     private val devs = MutableStateFlow<List<Dev>>(emptyList())
     val list: StateFlow<List<Dev>> = devs
@@ -108,6 +117,10 @@ class LinkHub(val context: Context, val settingsRepo: SettingsRepository, val de
     val phone = PhonePlugin(this)
     private val mdns = MdnsPlugin(this)
     private val network = NetworkWatch(this)
+
+    init {
+        devices.onNotSaved = { toast(context.getString(R.string.not_saved)) }
+    }
 
     // ---------------------------------------------------------------- running or not
 
@@ -146,13 +159,23 @@ class LinkHub(val context: Context, val settingsRepo: SettingsRepository, val de
     /** Starts the engine (reading the identity and the paired devices off the main thread the first time). */
     fun ensure() {
         stopping?.let { main.removeCallbacks(it) }
-        if (engine != null || starting) return
+        // Without your settings nobody knows what may go out: [settingsKnown] starts it then.
+        if (engine != null || starting || !settings.own) return
         starting = true
         io.execute {
-            devices.load()
-            val (id, saved) = identity?.let { it to identitySaved } ?: identities.loadOrCreate()
+            val opened = identity?.let { it to identitySaved } ?: data.open()
             main.post {
                 starting = false
+                if (opened == null) {
+                    cannotOpen()
+                    return@post
+                }
+                if (unreadable.value) notifier.cancel(UNREADABLE)
+                unreadable.value = false
+                triedAgain = false
+                mayStartAgain.value = false
+                tries = 0
+                val (id, saved) = opened
                 identity = id
                 identitySaved = saved
                 if (engine != null || (!visible && !serviceRunning)) return@post
@@ -172,6 +195,48 @@ class LinkHub(val context: Context, val settingsRepo: SettingsRepository, val de
     }
 
     @Volatile private var starting = false
+    private var triedAgain = false
+
+    /** [unreadable], and not only because the phone's secure storage is busy; or it still was after "Try again". */
+    val mayStartAgain = MutableStateFlow(false)
+
+    /** Says so, and tries again a few times, further and further apart, and every time LinkCtrl is opened. */
+    private fun cannotOpen() {
+        unreadable.value = true
+        if (!data.busy || triedAgain) mayStartAgain.value = true
+        main.removeCallbacks(retry)
+        RETRIES.getOrNull(tries)?.let { main.postDelayed(retry, it) }
+        // Often it only takes a moment: the notification waits for the third try.
+        if (++tries == 3 && !visible) {
+            val text = context.getString(R.string.unreadable_notify)
+            notifier.post(
+                UNREADABLE,
+                notifier.builder(Notifier.CH_EVENTS).setContentTitle(context.getString(R.string.unreadable_title)).setContentText(text)
+                    .setStyle(android.app.Notification.BigTextStyle().bigText(text)).setContentIntent(notifier.openApp()).setAutoCancel(true).build(),
+            )
+        }
+    }
+
+    /** "Try again". */
+    fun tryAgain() {
+        triedAgain = true
+        data.again()
+        ensure()
+    }
+
+    /** Your choice when nothing can be opened: a new identity, no paired devices; what can't be opened is kept aside. */
+    fun startAgain() {
+        if (!unreadable.value || starting) return
+        starting = true
+        io.execute {
+            val ok = data.startAgain()
+            main.post {
+                starting = false
+                if (!ok) toast(context.getString(R.string.not_saved))
+                ensure()
+            }
+        }
+    }
 
     private fun stopEngine() {
         val e = engine ?: return
@@ -190,6 +255,14 @@ class LinkHub(val context: Context, val settingsRepo: SettingsRepository, val de
         sinks.value = emptyMap()
         commands.value = emptyMap()
         notifications.allDevicesGone()
+    }
+
+    /** Your settings were read (at the start, or again after they couldn't be): LinkCtrl goes on the network as they say. */
+    fun settingsKnown(s: AppSettings) {
+        ShareActivity.setEnabled(context, s.openWith)
+        if (s.background && !LinkService.running) LinkService.start(context)
+        if (visible || serviceRunning) ensure()
+        if (visible) mdns.browse(true)
     }
 
     /** Settings changed: name, capabilities, addresses; the service on or off. */
@@ -559,11 +632,17 @@ class LinkHub(val context: Context, val settingsRepo: SettingsRepository, val de
         toast(context.getString(R.string.announced_to, ip))
     }
 
-    /** "Forgot PIN?": forget the paired devices too (what the lock protects). */
-    fun forgetDevices() {
+    /** "Forgot PIN?": forget the paired devices too (what the lock protects). False when something stayed. */
+    fun forgetDevices(): Boolean {
         for (d in devices.list.value) unpair(d.id)
-        devices.clear()
+        val gone = data.forget()
         devs.value = devs.value.filter { !it.paired }
+        return gone
+    }
+
+    private companion object {
+        const val UNREADABLE = "unreadable"
+        val RETRIES = listOf(1_000L, 4_000L, 15_000L, 60_000L, 300_000L, 1_800_000L)
     }
 
     fun localAddresses(): List<String> = engine?.localAddresses().orEmpty()

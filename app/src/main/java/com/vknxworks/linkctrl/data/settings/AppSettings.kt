@@ -4,8 +4,6 @@ import android.content.Context
 import androidx.annotation.StringRes
 import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.Preferences
-import androidx.datastore.preferences.core.edit
-import androidx.datastore.preferences.core.emptyPreferences
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
 import com.vknxworks.linkctrl.R
@@ -13,15 +11,16 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
+import kotlinx.serialization.Transient
 import kotlinx.serialization.json.Json
+import java.io.File
 import java.io.IOException
 
-val Context.appDataStore: DataStore<Preferences> by preferencesDataStore(name = "linkctrl")
+private val Context.appDataStore: DataStore<Preferences> by preferencesDataStore(name = "linkctrl")
 
 /** How long LinkCtrl can be in the background before the app lock asks again (-1: only after a restart). */
 enum class LockTimeout(@StringRes val label: Int, val millis: Long) {
@@ -89,6 +88,8 @@ data class AppSettings(
     @SerialName("hide_screenshots") val hideScreenshots: Boolean = false,
     /** "Hide in recent apps": the Recents view shows a blank card. Screenshots still work. */
     @SerialName("hide_recents") val hideRecents: Boolean = false,
+    /** The user's own settings; false for the cautious ones that count while those can't be read. Never saved. */
+    @Transient val own: Boolean = true,
 ) {
     companion object {
         val DEVICE_TYPES = listOf("phone", "tablet", "laptop", "desktop", "tv")
@@ -100,15 +101,18 @@ data class AppSettings(
 class SettingsRepository(private val context: Context, scope: CoroutineScope) {
     private val key = stringPreferencesKey("settings")
 
-    /** The saved settings; if the settings file can't be read, the defaults instead of a crash. */
-    private val prefs: Flow<Preferences> = context.appDataStore.data.catch { e ->
-        if (e is IOException) emit(emptyPreferences()) else throw e
-    }
+    /**
+     * The settings file. While it can't be read, LinkCtrl stays off the network ([AppSettings.own]): paired devices would see
+     * another name, and get what you may have turned off.
+     */
+    val safe = SafePrefs(context.appDataStore, File(context.filesDir, "datastore/linkctrl.preferences_pb"), usable = { it[key].let { t -> t == null || read(t) != null } }) { it[key] = encode(CAUTIOUS) }
 
-    private val current = MutableStateFlow(AppSettings())
+    private val prefs: Flow<Preferences> = safe.dataOrCautious
+
+    private val current = MutableStateFlow(CAUTIOUS)
     private val read = MutableStateFlow(false)
 
-    /** The settings; the defaults until the saved ones have been read (see [loaded]). */
+    /** The settings; the cautious ones until the saved ones have been read (see [loaded]), or while they can't be. */
     val settings: StateFlow<AppSettings> = current
 
     /** True once the saved settings have been read (set after [settings] got them). */
@@ -116,28 +120,37 @@ class SettingsRepository(private val context: Context, scope: CoroutineScope) {
 
     init {
         scope.launch {
-            prefs.map { decode(it[key]) }.collect { s ->
+            prefs.map { if (it === safe.cautious) CAUTIOUS else decode(it[key]) }.collect { s ->
                 current.value = s
                 read.value = true
             }
         }
     }
 
-    /** Saves a change. If the phone's storage fails, the change is dropped instead of closing the app. */
-    suspend fun update(transform: (AppSettings) -> AppSettings) {
-        try {
-            context.appDataStore.edit { p ->
+    /** Saves a change. False, with nothing changed, when that isn't possible (settings that can't be read, a full storage). */
+    suspend fun update(transform: (AppSettings) -> AppSettings): Boolean {
+        return try {
+            safe.edit { p ->
                 p[key] = encode(transform(decode(p[key])))
             }
+            true
         } catch (e: IOException) {
-            // Nothing to do: the settings stay as they were.
+            false
         }
     }
 
     companion object {
         private val json = Json { ignoreUnknownKeys = true; encodeDefaults = true; coerceInputValues = true }
-        fun decode(text: String?): AppSettings =
-            text?.let { runCatching { json.decodeFromString(AppSettings.serializer(), it) }.getOrNull() } ?: AppSettings()
+        fun decode(text: String?): AppSettings = text?.let(::read) ?: AppSettings()
+        /** Null when [text] isn't settings. */
+        fun read(text: String): AppSettings? = runCatching { json.decodeFromString(AppSettings.serializer(), text) }.getOrNull()
+
+        /** What counts while the settings can't be read: nothing goes out, comes in or is carried out, and everything is hidden. */
+        val CAUTIOUS = AppSettings(
+            mdns = false, battery = false, clipboardSend = false, clipboardReceive = false, notifSend = false, notifBody = false, notifReceive = false,
+            shareReceive = false, findMyPhone = false, mprisControl = false, mprisExpose = false, runCommands = false, sms = false, telephony = false,
+            contacts = false, connectivity = false, volumeExpose = false, remoteInput = false, hideScreenshots = true, hideRecents = true, own = false,
+        )
         fun encode(s: AppSettings): String = json.encodeToString(AppSettings.serializer(), s)
     }
 }

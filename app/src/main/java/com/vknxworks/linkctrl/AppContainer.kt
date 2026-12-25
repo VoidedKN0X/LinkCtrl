@@ -1,8 +1,7 @@
 package com.vknxworks.linkctrl
 
 import android.content.Context
-import com.vknxworks.linkctrl.data.DeviceStore
-import com.vknxworks.linkctrl.data.IdentityStore
+import com.vknxworks.linkctrl.data.LinkData
 import com.vknxworks.linkctrl.data.crypto.DataKeyStore
 import com.vknxworks.linkctrl.data.crypto.KeystoreWrapper
 import com.vknxworks.linkctrl.data.lock.LockVault
@@ -14,6 +13,7 @@ import kotlinx.coroutines.CoroutineExceptionHandler
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -35,10 +35,11 @@ class AppContainer(val context: Context) {
      */
     private val dataKeys = DataKeyStore(context.filesDir, KeystoreWrapper("linkctrl_data_at_rest"))
 
-    val devices = DeviceStore(context.filesDir, dataKeys)
+    private val data = LinkData(context.filesDir, dataKeys)
+    val devices = data.devices
 
     /** The KDE Connect engine, the plugins and what the screens show. */
-    val hub = LinkHub(context, settings, devices, IdentityStore(context.filesDir, dataKeys), appScope)
+    val hub = LinkHub(context, settings, data, appScope)
 
     /** The app lock's PIN and fingerprint key (the shared Ctrl series lock). */
     val vault = LockVault(context, "linkctrl")
@@ -56,14 +57,28 @@ class AppContainer(val context: Context) {
     }
 
     /**
+     * The key behind the PIN can't be used any more and the fingerprint doesn't open the lock either. Unlike "Forgot
+     * PIN?" everything stays: nothing is encrypted with that key. The old lock stays until [pin] is saved, so cut off
+     * before that, this can be done again.
+     */
+    suspend fun replaceLostLock(pin: String): Unit = withContext(Dispatchers.Default) { vault.setUp(pin) }
+
+    /**
      * "Forgot PIN?": the PIN can't be recovered, and skipping it would make the lock pointless, so what the lock
      * protects (the paired devices: they're unpaired and have to pair again) is forgotten and the lock turned
      * off, as in LinkCtrl for Linux. Received files stay where they are.
      */
-    suspend fun forgetEverything() {
-        withContext(Dispatchers.Main) { hub.forgetDevices() }
-        vault.disable()
+    suspend fun forgetEverything(): Boolean {
+        // Still on the phone: the lock stays on.
+        if (!withContext(Dispatchers.Main) { hub.forgetDevices() }) return false
+        // The lock last; when that can't be saved it stays on.
+        try {
+            vault.disable()
+        } catch (_: java.io.IOException) {
+            return false
+        }
         AppLock.markUnlocked()
+        return true
     }
 
     fun onLocked() {
@@ -79,11 +94,12 @@ class AppContainer(val context: Context) {
         // The engine and the plugins follow the settings (name, capabilities, background, share menu).
         appScope.launch {
             settings.loaded.first { it }
-            var old = settings.settings.value
-            settings.settings.collect { s ->
-                val prev = old
-                old = s
-                if (prev != s) withContext(Dispatchers.Main) { hub.settingsChanged(prev, s) }
+            // Your own settings, as the hub last got them. While they can't be read, it stays as it is.
+            var known: com.vknxworks.linkctrl.data.settings.AppSettings? = null
+            settings.settings.filter { it.own }.collect { s ->
+                val prev = known
+                known = s
+                withContext(Dispatchers.Main) { if (prev == null) hub.settingsKnown(s) else if (prev != s) hub.settingsChanged(prev, s) }
             }
         }
     }

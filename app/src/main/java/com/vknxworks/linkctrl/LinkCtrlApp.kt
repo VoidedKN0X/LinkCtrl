@@ -4,13 +4,7 @@ import android.app.Application
 import androidx.lifecycle.DefaultLifecycleObserver
 import androidx.lifecycle.LifecycleOwner
 import androidx.lifecycle.ProcessLifecycleOwner
-import com.vknxworks.linkctrl.link.LinkService
-import com.vknxworks.linkctrl.link.ShareActivity
 import com.vknxworks.linkctrl.ui.lock.AppLock
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.flow.first
-import kotlinx.coroutines.launch
-import kotlinx.coroutines.withContext
 
 class LinkCtrlApp : Application() {
     lateinit var container: AppContainer
@@ -31,13 +25,5 @@ class LinkCtrlApp : Application() {
                 container.hub.setVisible(false)
             }
         })
-        container.appScope.launch {
-            container.settings.loaded.first { it }
-            val s = container.settings.settings.value
-            withContext(Dispatchers.Main) {
-                ShareActivity.setEnabled(this@LinkCtrlApp, s.openWith)
-                if (s.background && !LinkService.running) LinkService.start(this@LinkCtrlApp)
-            }
-        }
     }
 }

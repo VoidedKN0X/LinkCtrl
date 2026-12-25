@@ -886,6 +886,7 @@ class Engine(
                         done += n
                         progress?.invoke(done)
                     }
+                    if (src.size >= 0 && done != src.size) error("the file changed while it was sent")
                 }
                 out.flush()
             }

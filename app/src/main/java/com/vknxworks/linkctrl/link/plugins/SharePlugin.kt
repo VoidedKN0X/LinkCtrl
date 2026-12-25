@@ -52,7 +52,9 @@ class SharePlugin(private val hub: LinkHub) {
         return object : Engine.Download {
             override val out: OutputStream = out
             override fun commit(): String {
-                resolver.update(uri, ContentValues().apply { put(MediaStore.MediaColumns.IS_PENDING, 0) }, null, null)
+                // A file that stays pending is hidden, and Android deletes it after a week: then it isn't received.
+                val shown = resolver.update(uri, ContentValues().apply { put(MediaStore.MediaColumns.IS_PENDING, 0) }, null, null)
+                if (shown < 1) error("the phone's library didn't take the file")
                 return uri.toString()
             }
             override fun abort() {

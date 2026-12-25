@@ -76,7 +76,7 @@ object SealedFile {
 
     /**
      * [plain] sealed with [key], checked by decrypting it again, or null when that check fails (the caller
-     * then keeps writing the ordinary file).
+     * then writes nothing).
      */
     fun sealChecked(key: ByteArray, plain: ByteArray): ByteArray? = try {
         val sealed = seal(key, plain)
@@ -91,12 +91,7 @@ object SealedFile {
      */
     fun writeAtomic(target: File, tmp: File, bytes: ByteArray) {
         writeSynced(tmp, bytes)
-        if (!tmp.renameTo(target)) {
-            // Only for a file system that can't rename over an existing file (Android's can). If the app
-            // dies between these two lines, [tmp] still holds the newest copy.
-            target.delete()
-            if (!tmp.renameTo(target)) throw IOException("can't replace ${target.name}")
-        }
+        if (!tmp.renameTo(target)) throw IOException("can't replace ${target.name}")
     }
 
     private fun writeSynced(file: File, bytes: ByteArray) {

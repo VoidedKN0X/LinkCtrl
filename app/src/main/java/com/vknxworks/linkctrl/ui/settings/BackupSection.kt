@@ -52,6 +52,7 @@ fun BackupGroup() {
 
     val save = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/json")) { uri: Uri? ->
         if (uri == null) return@rememberLauncherForActivityResult
+        if (!c.settings.settings.value.own) return@rememberLauncherForActivityResult toast(R.string.backup_save_failed)
         val text = SettingsBackups.write(c.settings.settings.value, PulseAccent.enabled, PulseAccent.reduceTransparency, BuildConfig.VERSION_NAME, OffsetDateTime.now().toString())
         val app = context.applicationContext
         // In the app's scope, so leaving Settings right after picking the file doesn't cut the file short.
@@ -106,7 +107,10 @@ fun BackupGroup() {
                     val app = context.applicationContext
                     // In the app's scope, so leaving Settings straight away doesn't stop the import halfway.
                     c.appScope.launch {
-                        c.settings.update { cur -> runCatching { SettingsBackups.read(b.raw, cur).settings }.getOrDefault(b.settings) }
+                        if (!c.settings.update { cur -> runCatching { SettingsBackups.read(b.raw, cur).settings }.getOrDefault(b.settings) }) {
+                            withContext(Dispatchers.Main) { Toast.makeText(app, R.string.settings_unreadable_failed, Toast.LENGTH_LONG).show() }
+                            return@launch
+                        }
                         withContext(Dispatchers.Main) {
                             b.wallpaperColour?.let { PulseAccent.set(it) }
                             b.reduceTransparency?.let { PulseAccent.changeReduceTransparency(it) }

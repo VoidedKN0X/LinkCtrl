@@ -4,6 +4,29 @@ What changed in each LinkCtrl release. Every release on the [Releases page](http
 
 To publish a new version: bump `versionCode` and `versionName` in `app/build.gradle.kts`, add a section here, and push to `main`. Pushes without a version bump only build; they don't make a release.
 
+## v0.1.5 (2026-12-25)
+
+Some phones no longer give apps the keys they keep in the phone's separate security chip after a system update. LinkCtrl then made itself a new identity, and your paired devices no longer knew it.
+
+Checked before this release was published, on a Samsung Galaxy S9 with test builds shrunk like the released ones, made-up devices and stand-ins for a busy and a lost key and for the fingerprint, without network permission and without a crash: updating from 0.1.4 with the app lock on, where the paired devices stayed; turning the lock off and on again; a busy key, which was said, and the devices were back once it worked; a lost key, which was said, with "Start again" as a choice that keeps the old data on the phone; the way back in with a fingerprint when the PIN's key was lost; damaged settings, which 0.1.4 silently replaced by the standard ones and this version says and keeps, with "Try again" and "Start over"; a damaged lock file, where the PIN still worked; and "Forgot PIN?" to the end. **Only in automatic tests:** a full storage, a lock that can't be turned off or reset because nothing can be saved, and both lock files damaged. **Not tried:** pairing with or sending to another device, turning the phone while typing, a phone that really lost its keys, and a real fingerprint.
+
+### Fixed
+- **Your PIN works again after a phone update that broke its key.** Some phones lose the key behind the PIN when the system is updated, and then refuse the right PIN. LinkCtrl now says so, and lets you in with your fingerprint or by resetting the lock with your phone's screen lock. What the app keeps stays.
+- **LinkCtrl's identity and your paired devices are never replaced when they can't be opened.** LinkCtrl now says so on Devices and keeps trying. Starting again as a new device is your own choice, only offered when trying again didn't help, and keeps the old data on the phone.
+- The list of devices is never saved unencrypted.
+- **Turning the phone keeps what you were typing** and the page as it was, instead of building the page anew.
+- **A save that can't be put in its place no longer removes the copy that was there.**
+- A received file that the phone's library doesn't take, and a file that changed while it was being sent, are no longer called finished.
+- **A damaged settings file no longer silently turns your settings back to the standard ones,** which would send your clipboard, notifications and texts to paired devices again after you had turned that off. LinkCtrl now says that it can't read them, with "Try again" and "Start over", changes nothing, and stays off the network until then.
+- "Forgot PIN?" only turns the app lock off once everything it deletes is gone from the phone. When something can't be deleted, the lock stays on and LinkCtrl says so.
+- Turning the app lock off only counts once that is saved. When it can't be, the lock stays on, your PIN keeps working and LinkCtrl says so.
+
+### Changed
+- What can still be opened moves by itself to a new key that isn't in the separate security chip, one step per start, so another system update can't lock it the same way.
+
+### Good to know
+- What was encrypted with a key the phone really lost can't be opened by any version of LinkCtrl. It is kept on the phone in case the key comes back.
+
 ## v0.1.4 (2026-12-23)
 
 Checked before this release was published: automatic tests with two copies of LinkCtrl's connection code pairing with each other, and test builds on a Samsung Galaxy S9: updating from 0.1.3 with the app lock on, and the pages opened by tap. On the phone no other device was involved: the app was kept off the network.
