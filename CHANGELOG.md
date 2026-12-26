@@ -19,7 +19,7 @@ CHECKED_LINE
 - With the phone on its side, the PIN keys are beside the title. Before, some or all of them were below the edge of the screen.
 - The message when "Forgot PIN?" couldn't delete everything is short enough to be read whole.
 - After a wrong PIN, some of the keys you had pressed lost their background.
-- When your settings can't be read, saving them to a file no longer leaves an empty file behind.
+- When your settings can't be read, saving them to a file says so and leaves no empty file behind.
 
 ## v0.1.5 (2026-12-25)
 
