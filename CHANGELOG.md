@@ -21,6 +21,7 @@ CHECKED_LINE
 - After a wrong PIN, some of the keys you had pressed lost their background.
 - When your settings can't be read, saving them to a file says so and leaves no empty file behind.
 - In Settings, the rows with a switch have the same icon tile as the other rows.
+- With large text, long texts in the settings are no longer cut off with dots.
 
 ## v0.1.5 (2026-12-25)
 

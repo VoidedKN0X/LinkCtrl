@@ -229,13 +229,13 @@ fun GroupRow(
             IconTile(icon, if (iconTint == CtrlColors.Muted) CtrlColors.Text else iconTint)
         }
         Column(Modifier.weight(1f)) {
-            Text(title, style = MaterialTheme.typography.bodyLarge.copy(fontWeight = FontWeight.Medium), color = titleColor, maxLines = 2, overflow = TextOverflow.Ellipsis)
+            Text(title, style = MaterialTheme.typography.bodyLarge.copy(fontWeight = FontWeight.Medium), color = titleColor, maxLines = 12, overflow = TextOverflow.Ellipsis)
             if (!subtitle.isNullOrBlank()) {
                 Text(
                     subtitle,
                     style = MaterialTheme.typography.bodySmall,
                     color = CtrlColors.Muted,
-                    maxLines = 3,
+                    maxLines = 12,
                     overflow = TextOverflow.Ellipsis,
                 )
             }
@@ -271,7 +271,7 @@ fun GroupSwitch(title: String, subtitle: String? = null, checked: Boolean, icon:
             IconTile(icon, CtrlColors.Text)
         }
         Column(Modifier.weight(1f)) {
-            Text(title, style = MaterialTheme.typography.bodyLarge.copy(fontWeight = FontWeight.Medium), color = CtrlColors.Text, maxLines = 2, overflow = TextOverflow.Ellipsis)
+            Text(title, style = MaterialTheme.typography.bodyLarge.copy(fontWeight = FontWeight.Medium), color = CtrlColors.Text, maxLines = 12, overflow = TextOverflow.Ellipsis)
             if (!subtitle.isNullOrBlank()) {
                 // A switch's explanation is read before turning it on or off: never cut short (large text, long translations).
                 Text(subtitle, style = MaterialTheme.typography.bodySmall, color = CtrlColors.Muted)
