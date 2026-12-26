@@ -45,6 +45,7 @@
     <string name="lock_repeat_pin">Geef dezelfde pincode nog eens in</string>
     <string name="lock_pin_too_easy">Te makkelijk te raden. Kies een minder voor de hand liggende pincode.</string>
     <string name="lock_pin_mismatch">De pincodes waren niet gelijk. Begin opnieuw.</string>
+    <string name="lock_saving">Opslaan…</string>
     <string name="lock_save_failed">De pincode kon niet bewaard worden. Probeer opnieuw.</string>
     <string name="lock_off_failed">De vergrendeling kon niet worden uitgezet en staat nog aan. Probeer het opnieuw.</string>
     <string name="lock_ok">OK</string>
@@ -411,7 +412,7 @@
     <string name="lock_reset_keep_confirm">Opnieuw instellen</string>
     <string name="lock_try_again">Opnieuw proberen</string>
     <string name="lock_try_pin">Toch de pincode invoeren</string>
-    <string name="lock_erase_failed">De app-vergrendeling staat nog aan: iets kon niet verwijderd worden. Probeer het opnieuw, of wis de opslag van LinkCtrl in de instellingen van Android.</string>
+    <string name="lock_erase_failed">De vergrendeling staat nog aan: niet alles is gewist. Probeer opnieuw.</string>
     <string name="settings_unreadable">Je instellingen kunnen niet gelezen worden</string>
     <string name="settings_unreadable_body">Het bestand met je instellingen is beschadigd of leeg. Er is niets gewijzigd. Zolang het niet gelezen kan worden, gelden de standaardinstellingen, met alles wat iets verbergt of beschermt ingeschakeld, en worden wijzigingen van instellingen niet bewaard.</string>
     <string name="settings_unreadable_try_again">Opnieuw proberen</string>

@@ -359,6 +359,7 @@ class LinkHub(val context: Context, val settingsRepo: SettingsRepository, privat
                     pairPrompt.value = id
                     return
                 }
+                // No Accept here: the key has to be compared first, and that page is behind the app lock. Tapping this opens it.
                 notifier.post(
                     "pair-$id",
                     notifier.builder(Notifier.CH_PAIR)
@@ -368,7 +369,6 @@ class LinkHub(val context: Context, val settingsRepo: SettingsRepository, privat
                         .setAutoCancel(true)
                         .setTimeoutAfter(Engine.PAIR_TIMEOUT_MS)
                         .addAction(android.app.Notification.Action.Builder(null, context.getString(R.string.reject), notifier.action(ActionReceiver.PAIR_REJECT, ActionReceiver.EXTRA_DEVICE to id)).build())
-                        .addAction(android.app.Notification.Action.Builder(null, context.getString(R.string.accept), notifier.action(ActionReceiver.PAIR_ACCEPT, ActionReceiver.EXTRA_DEVICE to id)).build())
                         .build(),
                 )
             }

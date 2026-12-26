@@ -18,7 +18,6 @@ class ActionReceiver : BroadcastReceiver() {
         val hub = context.container.hub
         val dev = intent.getStringExtra(EXTRA_DEVICE) ?: ""
         when (intent.action) {
-            PAIR_ACCEPT -> hub.acceptPair(dev)
             PAIR_REJECT -> hub.rejectPair(dev)
             FOUND_IT -> hub.ring.stop()
             CANCEL_TRANSFER -> hub.cancelTransfer(intent.getStringExtra(EXTRA_ID) ?: return)
@@ -41,7 +40,6 @@ class ActionReceiver : BroadcastReceiver() {
     }
 
     companion object {
-        const val PAIR_ACCEPT = "com.vknxworks.linkctrl.PAIR_ACCEPT"
         const val PAIR_REJECT = "com.vknxworks.linkctrl.PAIR_REJECT"
         const val FOUND_IT = "com.vknxworks.linkctrl.FOUND_IT"
         const val CANCEL_TRANSFER = "com.vknxworks.linkctrl.CANCEL_TRANSFER"
