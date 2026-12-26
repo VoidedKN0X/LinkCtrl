@@ -31,6 +31,7 @@ import com.vknxworks.linkctrl.ui.lock.AppLock
 import com.vknxworks.linkctrl.ui.theme.CtrlColors
 import com.vknxworks.linkctrl.ui.theme.PulseAccent
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.time.LocalDate
@@ -52,11 +53,18 @@ fun BackupGroup() {
 
     val save = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/json")) { uri: Uri? ->
         if (uri == null) return@rememberLauncherForActivityResult
-        if (!c.settings.settings.value.own) return@rememberLauncherForActivityResult toast(R.string.backup_save_failed)
-        val text = SettingsBackups.write(c.settings.settings.value, PulseAccent.enabled, PulseAccent.reduceTransparency, BuildConfig.VERSION_NAME, OffsetDateTime.now().toString())
         val app = context.applicationContext
         // In the app's scope, so leaving Settings right after picking the file doesn't cut the file short.
         c.appScope.launch {
+            // Android may have ended LinkCtrl while the file was picked: then the settings are only being read now, or can't be.
+            c.settings.loaded.first { it }
+            val own = c.settings.settings.value
+            if (!own.own) {
+                withContext(Dispatchers.IO) { com.vknxworks.linkctrl.data.ChosenFile.deleteIfEmpty(app.contentResolver, uri) }
+                withContext(Dispatchers.Main) { Toast.makeText(app, R.string.settings_unreadable, Toast.LENGTH_LONG).show() }
+                return@launch
+            }
+            val text = SettingsBackups.write(own, PulseAccent.enabled, PulseAccent.reduceTransparency, BuildConfig.VERSION_NAME, OffsetDateTime.now().toString())
             val ok = runCatching {
                 withContext(Dispatchers.IO) {
                     app.contentResolver.openOutputStream(uri, "wt")?.use { it.write(text.toByteArray(Charsets.UTF_8)) } ?: error("no stream")
