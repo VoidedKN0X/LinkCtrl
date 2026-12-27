@@ -12,6 +12,7 @@ CHECKED_LINE
 - **Turning on fingerprint unlock asks for your PIN first.** That way nobody can add their own finger while the app happens to be open. If it is on already, nothing changes.
 
 ### Fixed
+- Files you choose for a device are also sent when Android closes LinkCtrl meanwhile: it waits until the device is connected again, and says so when it isn't. Before, nothing happened. Found by reading the code.
 - **Pairing is only accepted on the page that shows the key.** The notification about a pair request had an Accept button, so a computer could be paired without comparing the keys, and without your PIN. Tap the notification: it opens the page with the key, Accept and Reject. Reject is still in the notification too.
 - Turning the lock off is refused when the app locks at that same moment.
 - Back and Cancel no longer leave a PIN page while your PIN is being checked or saved. The page says "Saving…" meanwhile.

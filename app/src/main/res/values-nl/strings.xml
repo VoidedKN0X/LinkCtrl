@@ -427,4 +427,5 @@
     <string name="licence_subtitle">GNU General Public License v3.0</string>
     <string name="about_footer">LinkCtrl %1$s · VKNXWorks</string>
     <string name="label_lock_brand">VKNXWorks · Ctrl</string>
+    <string name="files_not_sent">Niet verstuurd: het apparaat is niet verbonden</string>
 </resources>

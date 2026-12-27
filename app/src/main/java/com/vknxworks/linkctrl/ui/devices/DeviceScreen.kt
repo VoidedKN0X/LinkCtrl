@@ -1,5 +1,10 @@
 package com.vknxworks.linkctrl.ui.devices
 
+import kotlinx.coroutines.withTimeoutOrNull
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.Dispatchers
+import android.widget.Toast
 import android.net.Uri
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -129,6 +134,9 @@ private fun KeyText(key: String?) {
     SelectionContainer { Text(key ?: "--------", style = CtrlType.Readout, color = CtrlColors.Text, modifier = Modifier.fillMaxWidth(), textAlign = TextAlign.Center) }
 }
 
+/** How long chosen files wait for their device to be connected again. */
+private const val CONNECT_MS = 15_000L
+
 /**
  * A device's screen: its state and battery; pairing (with the key both screens show); what you can do with it
  * (send files and text, ring, ping, media, touchpad, presenter, commands, volume); its plugins; the
@@ -146,7 +154,14 @@ fun DeviceScreen(id: String) {
     var pingDialog by remember { mutableStateOf(false) }
     var unpairAsk by remember { mutableStateOf(false) }
     var encryption by remember { mutableStateOf<String?>(null) }
-    val pick = rememberLauncherForActivityResult(ActivityResultContracts.OpenMultipleDocuments()) { uris: List<Uri> -> if (uris.isNotEmpty()) hub.sendFiles(id, uris) }
+    val pick = rememberLauncherForActivityResult(ActivityResultContracts.OpenMultipleDocuments()) { uris: List<Uri> ->
+        if (uris.isNotEmpty()) context.container.appScope.launch(Dispatchers.Main) {
+            // Android can end LinkCtrl behind the file page, and the device is connected again a moment later.
+            val there = withTimeoutOrNull(CONNECT_MS) { hub.list.first { l -> l.any { it.id == id && it.connected } } } != null
+            if (there) hub.sendFiles(id, uris)
+            else Toast.makeText(context.applicationContext, context.getString(R.string.files_not_sent), Toast.LENGTH_LONG).show()
+        }
+    }
 
     Column(Modifier.fillMaxSize()) {
         ScreenTopBar(d?.name ?: "")
