@@ -226,7 +226,7 @@ fun StatTile(label: String, value: String, modifier: Modifier = Modifier, sub: S
         Spacer(Modifier.size(6.dp))
         Text(value, style = MaterialTheme.typography.titleLarge, color = CtrlColors.Text, maxLines = 1, overflow = TextOverflow.Ellipsis, autoSize = androidx.compose.foundation.text.TextAutoSize.StepBased(minFontSize = MaterialTheme.typography.titleLarge.fontSize * 0.6f, maxFontSize = MaterialTheme.typography.titleLarge.fontSize, stepSize = 1.sp))
         // Two lines: "0 files received since start" doesn't fit half a phone's width on one.
-        if (sub != null) Text(sub, style = CtrlType.Data, color = CtrlColors.Muted, maxLines = 2, overflow = TextOverflow.Ellipsis)
+        if (sub != null) Text(sub, style = CtrlType.Data, color = CtrlColors.Muted, maxLines = textLines(2), overflow = TextOverflow.Ellipsis)
     }
 }
 
@@ -237,4 +237,49 @@ fun StatRow(a: @Composable (Modifier) -> Unit, b: @Composable (Modifier) -> Unit
         a(Modifier.weight(1f).fillMaxHeight())
         b(Modifier.weight(1f).fillMaxHeight())
     }
+}
+
+/**
+ * A short label of up to [maxLines] lines whose words stay whole: when the longest word is wider than the room, the
+ * whole label gets smaller (down to [minScale]) instead of breaking "Aktualisier-en" in the middle.
+ */
+@Composable
+fun FitWords(text: String, style: androidx.compose.ui.text.TextStyle, color: androidx.compose.ui.graphics.Color, modifier: Modifier = Modifier, textAlign: androidx.compose.ui.text.style.TextAlign? = null, maxLines: Int = 2, minScale: Float = 0.6f) {
+    val measurer = androidx.compose.ui.text.rememberTextMeasurer(cacheSize = 8)
+    val density = androidx.compose.ui.platform.LocalDensity.current
+    // (the space between the letters too, or the last letter still falls to the next line)
+    val at = { k: Float -> if (k >= 1f) style else with(density) { style.copy(fontSize = (style.fontSize.toPx() * k).toSp(), letterSpacing = if (style.letterSpacing.isSp) (style.letterSpacing.toPx() * k).toSp() else style.letterSpacing, lineHeight = if (style.lineHeight.isSp) (style.lineHeight.toPx() * k).toSp() else style.lineHeight) } }
+    val laid = { width: Int, k: Float -> measurer.measure(text, at(k), maxLines = maxLines, overflow = TextOverflow.Ellipsis, constraints = androidx.compose.ui.unit.Constraints(maxWidth = width.coerceAtLeast(1))) }
+    val scale = { width: Int ->
+        val widest = text.split(' ', '\n').filter { it.isNotEmpty() }.maxOfOrNull { measurer.measure(it, style, maxLines = 1, softWrap = false).size.width } ?: 0
+        var k = if (widest > width && widest > 0) (width * 0.97f / widest).coerceIn(minScale, 1f) else 1f
+        // Whole words, but more lines than there are: smaller still, before the end is cut off.
+        while (k > minScale && laid(width, k).hasVisualOverflow) k = (k - 0.05f).coerceAtLeast(minScale)
+        k
+    }
+    androidx.compose.foundation.layout.BoxWithConstraints(modifier.then(AnswersIntrinsics({ measurer.measure(text, style, maxLines = 1, softWrap = false).size.width }, { w -> laid(w, scale(w)).size.height }))) {
+        val room = constraints.maxWidth
+        val k = androidx.compose.runtime.remember(text, style, density, room, maxLines) { if (constraints.hasBoundedWidth) scale(room) else 1f }
+        Text(
+            text,
+            style = at(k),
+            color = color, maxLines = maxLines, overflow = TextOverflow.Ellipsis, textAlign = textAlign,
+        )
+    }
+}
+
+/**
+ * Answers "how wide/tall would you like to be?" itself. A layout that looks at its room first (BoxWithConstraints) can't
+ * answer that and crashes the app when a parent asks: Material's segmented buttons do.
+ */
+private class AnswersIntrinsics(val width: () -> Int, val height: (Int) -> Int) : androidx.compose.ui.layout.LayoutModifier {
+    override fun androidx.compose.ui.layout.MeasureScope.measure(measurable: androidx.compose.ui.layout.Measurable, constraints: androidx.compose.ui.unit.Constraints): androidx.compose.ui.layout.MeasureResult {
+        val p = measurable.measure(constraints)
+        return layout(p.width, p.height) { p.place(0, 0) }
+    }
+
+    override fun androidx.compose.ui.layout.IntrinsicMeasureScope.minIntrinsicWidth(measurable: androidx.compose.ui.layout.IntrinsicMeasurable, height: Int) = width()
+    override fun androidx.compose.ui.layout.IntrinsicMeasureScope.maxIntrinsicWidth(measurable: androidx.compose.ui.layout.IntrinsicMeasurable, height: Int) = width()
+    override fun androidx.compose.ui.layout.IntrinsicMeasureScope.minIntrinsicHeight(measurable: androidx.compose.ui.layout.IntrinsicMeasurable, width: Int) = height(width)
+    override fun androidx.compose.ui.layout.IntrinsicMeasureScope.maxIntrinsicHeight(measurable: androidx.compose.ui.layout.IntrinsicMeasurable, width: Int) = height(width)
 }

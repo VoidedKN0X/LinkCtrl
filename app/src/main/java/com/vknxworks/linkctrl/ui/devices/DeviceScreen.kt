@@ -65,7 +65,6 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
@@ -78,6 +77,7 @@ import com.vknxworks.linkctrl.net.Engine.PairState
 import com.vknxworks.linkctrl.net.Tls
 import com.vknxworks.linkctrl.ui.components.ConfirmDialog
 import com.vknxworks.linkctrl.ui.components.CtrlAlertDialog
+import com.vknxworks.linkctrl.ui.components.FitWords
 import com.vknxworks.linkctrl.ui.components.CtrlBottomSheet
 import com.vknxworks.linkctrl.ui.components.CtrlButton
 import com.vknxworks.linkctrl.ui.components.CtrlCard
@@ -105,11 +105,12 @@ import com.vknxworks.linkctrl.ui.theme.PulseColors
 /** An action on a device's screen: a tile with an icon and its name. */
 data class Tool(val icon: ImageVector, val label: String, val onClick: () -> Unit)
 
-/** Tiles three to a row. */
+/** Tiles three to a row; two on a narrow screen with large text, where the names didn't fit. */
 @Composable
 fun ToolGrid(tools: List<Tool>) {
+    val across = with(androidx.compose.ui.platform.LocalDensity.current) { if (fontScale >= 1.3f && androidx.compose.ui.platform.LocalWindowInfo.current.containerSize.width.toDp() < 600.dp) 2 else 3 }
     Column(Modifier.fillMaxWidth().padding(horizontal = Gutter, vertical = 6.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-        tools.chunked(3).forEach { row ->
+        tools.chunked(across).forEach { row ->
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 row.forEach { t ->
                     CtrlCard(Modifier.weight(1f), onClick = t.onClick, padding = androidx.compose.foundation.layout.PaddingValues(vertical = 14.dp)) {
@@ -118,11 +119,11 @@ fun ToolGrid(tools: List<Tool>) {
                                 Icon(t.icon, null, Modifier.size(20.dp), tint = CtrlColors.Text)
                             }
                             Spacer(Modifier.size(8.dp))
-                            Text(t.label, style = MaterialTheme.typography.labelLarge, maxLines = 2, textAlign = TextAlign.Center, overflow = TextOverflow.Ellipsis)
+                            FitWords(t.label, MaterialTheme.typography.labelLarge, CtrlColors.Text, textAlign = TextAlign.Center)
                         }
                     }
                 }
-                repeat(3 - row.size) { Spacer(Modifier.weight(1f)) }
+                repeat(across - row.size) { Spacer(Modifier.weight(1f)) }
             }
         }
     }

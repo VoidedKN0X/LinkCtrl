@@ -59,7 +59,6 @@ import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.vknxworks.linkctrl.R
@@ -67,6 +66,7 @@ import com.vknxworks.linkctrl.container
 import com.vknxworks.linkctrl.data.Typing
 import com.vknxworks.linkctrl.ui.components.CtrlCard
 import com.vknxworks.linkctrl.ui.components.CtrlSecondaryButton
+import com.vknxworks.linkctrl.ui.components.FitWords
 import com.vknxworks.linkctrl.ui.components.CtrlSquareButton
 import com.vknxworks.linkctrl.ui.components.CtrlTextField
 import com.vknxworks.linkctrl.ui.components.Group
@@ -100,7 +100,7 @@ fun TouchpadScreen(id: String, presenter: Boolean) {
                 Surface(id, presenter = false)
                 Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                     for ((label, what) in listOf(R.string.mouse_left to "singleclick", R.string.mouse_middle to "middleclick", R.string.mouse_right to "rightclick")) {
-                        CtrlSecondaryButton(onClick = { hub.mousepad(id, what to true) }, modifier = Modifier.weight(1f)) { Text(stringResource(label)) }
+                        CtrlSecondaryButton(onClick = { hub.mousepad(id, what to true) }, modifier = Modifier.weight(1f)) { FitWords(stringResource(label), androidx.compose.material3.LocalTextStyle.current, CtrlColors.Text, maxLines = 1) }
                     }
                 }
                 Keyboard(id)
@@ -212,7 +212,7 @@ private fun Key(label: String, modifier: Modifier, on: Boolean = false, onClick:
             .border(1.dp, CtrlColors.ControlOutline, RoundedCornerShape(12.dp))
             .clickable(onClick = onClick),
         contentAlignment = Alignment.Center,
-    ) { Text(label, style = MaterialTheme.typography.labelLarge, color = if (on) PulseColors.TabInk else CtrlColors.Text, maxLines = 1, overflow = TextOverflow.Ellipsis) }
+    ) { FitWords(label, MaterialTheme.typography.labelLarge, if (on) PulseColors.TabInk else CtrlColors.Text, maxLines = 1) }
 }
 
 /** Typing: what you type in the field goes to the computer key by key. */
@@ -281,7 +281,7 @@ private fun PresenterButtons(id: String) {
     )
     small.chunked(2).forEach { row ->
         Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-            row.forEach { (label, body) -> CtrlSecondaryButton(onClick = { hub.mousepad(id, *body) }, modifier = Modifier.weight(1f)) { Text(stringResource(label)) } }
+            row.forEach { (label, body) -> CtrlSecondaryButton(onClick = { hub.mousepad(id, *body) }, modifier = Modifier.weight(1f)) { FitWords(stringResource(label), androidx.compose.material3.LocalTextStyle.current, CtrlColors.Text, maxLines = 1) } }
         }
     }
 }
