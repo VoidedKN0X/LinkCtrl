@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -100,7 +101,7 @@ fun TouchpadScreen(id: String, presenter: Boolean) {
             } else {
                 Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                     for ((label, what) in listOf(R.string.mouse_left to "singleclick", R.string.mouse_middle to "middleclick", R.string.mouse_right to "rightclick")) {
-                        CtrlSecondaryButton(onClick = { hub.mousepad(id, what to true) }, modifier = Modifier.weight(1f)) { FitWords(stringResource(label), androidx.compose.material3.LocalTextStyle.current, CtrlColors.Text, maxLines = 1) }
+                        CtrlSecondaryButton(onClick = { hub.mousepad(id, what to true) }, modifier = Modifier.weight(1f), contentPadding = PaddingValues(horizontal = 8.dp, vertical = 8.dp)) { FitWords(stringResource(label), androidx.compose.material3.LocalTextStyle.current, CtrlColors.Text, maxLines = 1) }
                     }
                 }
                 Keyboard(id)
@@ -294,7 +295,7 @@ private fun PresenterButtons(id: String) {
     )
     small.chunked(2).forEach { row ->
         Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-            row.forEach { (label, body) -> CtrlSecondaryButton(onClick = { hub.mousepad(id, *body) }, modifier = Modifier.weight(1f)) { FitWords(stringResource(label), androidx.compose.material3.LocalTextStyle.current, CtrlColors.Text, maxLines = 1) } }
+            row.forEach { (label, body) -> CtrlSecondaryButton(onClick = { hub.mousepad(id, *body) }, modifier = Modifier.weight(1f), contentPadding = PaddingValues(horizontal = 8.dp, vertical = 8.dp)) { FitWords(stringResource(label), androidx.compose.material3.LocalTextStyle.current, CtrlColors.Text, maxLines = 1) } }
         }
     }
 }

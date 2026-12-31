@@ -326,6 +326,7 @@ fun CtrlSecondaryButton(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
     enabled: Boolean = true,
+    contentPadding: PaddingValues = ButtonDefaults.ContentPadding,
     content: @Composable RowScope.() -> Unit,
 ) {
     OutlinedButton(
@@ -340,6 +341,7 @@ fun CtrlSecondaryButton(
             disabledContainerColor = CtrlColors.Surface,
             disabledContentColor = CtrlColors.Inactive,
         ),
+        contentPadding = contentPadding,
         content = content,
     )
 }
