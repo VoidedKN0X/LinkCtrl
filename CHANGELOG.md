@@ -4,6 +4,11 @@ What changed in each LinkCtrl release. Every release on the [Releases page](http
 
 To publish a new version: bump `versionCode` and `versionName` in `app/build.gradle.kts`, add a section here, and push to `main`. Pushes without a version bump only build; they don't make a release.
 
+## v0.1.8 (2026-12-31)
+
+### Fixed
+- **With the phone on its side and the keyboard open, the field you type in stays in sight.** The buttons come after it, one swipe further. In 0.1.7 the buttons stood above the keyboard and took the field's place, so you typed without seeing it.
+
 ## v0.1.7 (2026-12-31)
 
 Checked before this release was published, without a crash. **On a Samsung Galaxy S9,** with a build shrunk like the released one that can't use the network: updated from 0.1.6 with the app lock on, where the PIN and the devices stayed and a wrong PIN was refused; a made-up pair request, where the key stood above the buttons with normal text and in German with the largest, upright and on its side, while 0.1.6 left it out of sight on its side with the largest text; Reject and Accept, which did what they say; the lock turned off and on again, each with a restart. **On an Android emulator,** with a build shrunk like the released one and a made-up computer that speaks the same protocol: pairing begun there and begun here, accepted, refused and given up, with the same key on both sides each time; the touchpad on its side with normal and with the largest text, also turned while it was open: the made-up computer got the movements, a click and a key, and every key could be reached; the page for presentations the same; a question with a field, with the keyboard open, upright and on its side. With builds that measure the pages: the key above the buttons in English, Dutch, German and French with the largest text, with a short and a 30-letter name, and every page in German with the largest text, upright and on its side. **Not tried:** a real second device on the network, and a real finger.
