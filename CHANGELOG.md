@@ -12,6 +12,7 @@ To publish a new version: bump `versionCode` and `versionName` in `app/build.gra
 - **The touchpad works with the phone on its side.** The keys took the whole height and left no pad to move the pointer with, and with large text the last keys were below the screen. The pad stands beside the keys now. The page for presentations has the same order.
 - **With large text, the names of a device's actions can be read.** "Send clipboard", for example, was cut after its first letters. They stand two to a row now, and a word that's too wide gets smaller instead of breaking. The same goes for the keys and buttons of the touchpad.
 - With large text, titles get more lines instead of ending in dots.
+- **A question with a field stays above the keyboard.** With the keyboard open, its buttons were behind it, with large text and with the phone on its side.
 - While a list is open at the bottom of the screen, the letters of the status bar follow a change between light and dark.
 
 ## v0.1.6 (2026-12-27)
