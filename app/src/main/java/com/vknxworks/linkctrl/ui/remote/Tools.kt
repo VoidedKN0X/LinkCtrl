@@ -92,18 +92,31 @@ fun TouchpadScreen(id: String, presenter: Boolean) {
     val hub = c.hub
     Column(Modifier.fillMaxSize().navigationBarsPadding().imePadding()) {
         ScreenTopBar(stringResource(if (presenter) R.string.presenter else R.string.touchpad) + " · " + hub.nameOf(id))
-        Column(Modifier.fillMaxSize().padding(start = Gutter, end = Gutter, bottom = 16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        // On a phone on its side the keys left no height for the pad: there the pad stands beside them, and they scroll.
+        val low = with(androidx.compose.ui.platform.LocalDensity.current) { androidx.compose.ui.platform.LocalWindowInfo.current.containerSize.height.toDp() } < 480.dp
+        val keys: @Composable () -> Unit = {
             if (presenter) {
                 PresenterButtons(id)
-                Surface(id, presenter = true)
             } else {
-                Surface(id, presenter = false)
                 Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                     for ((label, what) in listOf(R.string.mouse_left to "singleclick", R.string.mouse_middle to "middleclick", R.string.mouse_right to "rightclick")) {
                         CtrlSecondaryButton(onClick = { hub.mousepad(id, what to true) }, modifier = Modifier.weight(1f)) { FitWords(stringResource(label), androidx.compose.material3.LocalTextStyle.current, CtrlColors.Text, maxLines = 1) }
                     }
                 }
                 Keyboard(id)
+            }
+        }
+        val space = Modifier.fillMaxSize().padding(start = Gutter, end = Gutter, bottom = 16.dp)
+        if (low) {
+            Row(space, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                Column(Modifier.weight(1f)) { Surface(id, presenter) }
+                Column(Modifier.weight(1f).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(12.dp)) { keys() }
+            }
+        } else {
+            Column(space, verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                if (presenter) keys()
+                Surface(id, presenter)
+                if (!presenter) keys()
             }
         }
     }
