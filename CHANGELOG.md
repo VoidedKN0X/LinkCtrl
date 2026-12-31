@@ -6,13 +6,15 @@ To publish a new version: bump `versionCode` and `versionName` in `app/build.gra
 
 ## v0.1.7 (2026-12-31)
 
+Checked before this release was published, without a crash. **On a Samsung Galaxy S9,** with a build shrunk like the released one that can't use the network: updated from 0.1.6 with the app lock on, where the PIN and the devices stayed and a wrong PIN was refused; a made-up pair request, where the key stood above the buttons with normal text and in German with the largest, upright and on its side, while 0.1.6 left it out of sight on its side with the largest text; Reject and Accept, which did what they say; the lock turned off and on again, each with a restart. **On an Android emulator,** with a build shrunk like the released one and a made-up computer that speaks the same protocol: pairing begun there and begun here, accepted, refused and given up, with the same key on both sides each time; the touchpad on its side with normal and with the largest text, also turned while it was open: the made-up computer got the movements, a click and a key, and every key could be reached; the page for presentations the same; a question with a field, with the keyboard open, upright and on its side. With builds that measure the pages: the key above the buttons in English, Dutch, German and French with the largest text, with a short and a 30-letter name, and every page in German with the largest text, upright and on its side. **Not tried:** a real second device on the network, and a real finger.
+
 ### Fixed
 - **The key you compare when pairing stands right under the title.** With large text, and with the phone on its side, it could be below the edge of the question and out of reach, while "Accept" was in sight, so you could accept without comparing.
 - **With large text or the phone on its side, a question uses more of the screen and scrolls as a whole,** so that a long one can be read to its end. Buttons that don't fit beside each other stand under each other.
 - **The touchpad works with the phone on its side.** The keys took the whole height and left no pad to move the pointer with, and with large text the last keys were below the screen. The pad stands beside the keys now. The page for presentations has the same order.
 - **With large text, the names of a device's actions can be read.** "Send clipboard", for example, was cut after its first letters. They stand two to a row now, and a word that's too wide gets smaller instead of breaking. The same goes for the keys and buttons of the touchpad.
 - With large text, titles get more lines instead of ending in dots.
-- **A question with a field stays above the keyboard.** With the keyboard open, its buttons were behind it, with large text and with the phone on its side.
+- **A question with a field stays above the keyboard.** With the phone on its side, the keyboard covered its buttons.
 - While a list is open at the bottom of the screen, the letters of the status bar follow a change between light and dark.
 
 ## v0.1.6 (2026-12-27)
