@@ -214,7 +214,10 @@ fun GroupRow(
     value: String? = null,
     onClick: (() -> Unit)? = null,
     trailing: (@Composable () -> Unit)? = null,
+    // A button with a word in it: with large text it stands under the text, where beside it a narrow column of letters was left.
+    wordButton: Boolean = false,
 ) {
+    val below = wordButton && trailing != null && androidx.compose.ui.platform.LocalDensity.current.fontScale >= 1.3f
     val divider = rowNeedsDivider()
     Row(
         Modifier
@@ -239,12 +242,13 @@ fun GroupRow(
                     overflow = TextOverflow.Ellipsis,
                 )
             }
+            if (below) Box(Modifier.align(Alignment.End)) { trailing?.invoke() }
         }
         if (value != null) {
             Spacer(Modifier.width(12.dp))
             Text(value, style = CtrlType.Data, color = CtrlColors.Muted, maxLines = textLines(1), overflow = TextOverflow.Ellipsis)
         }
-        if (trailing != null) {
+        if (trailing != null && !below) {
             Spacer(Modifier.width(12.dp))
             trailing()
         } else if (showChevron) {

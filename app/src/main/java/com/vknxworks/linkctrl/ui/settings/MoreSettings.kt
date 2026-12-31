@@ -66,7 +66,7 @@ fun AddressesScreen() {
             Group(footer = stringResource(R.string.addresses_footer)) {
                 if (s.customDevices.isEmpty()) GroupRow(stringResource(R.string.no_addresses), icon = Icons.Outlined.Dns)
                 s.customDevices.forEach { a ->
-                    GroupRow(a, icon = Icons.Outlined.Dns, trailing = {
+                    GroupRow(a, icon = Icons.Outlined.Dns, wordButton = true, trailing = {
                         TextButton(onClick = { c.appScope.launch { c.settings.update { it.copy(customDevices = it.customDevices - a) } } }) { Text(stringResource(R.string.remove), color = CtrlColors.Error) }
                     })
                 }

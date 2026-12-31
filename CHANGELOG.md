@@ -9,7 +9,7 @@ To publish a new version: bump `versionCode` and `versionName` in `app/build.gra
 ### Fixed
 - **The key you compare when pairing stands right under the title.** With large text, and with the phone on its side, it could be below the edge of the question and out of reach, while "Accept" was in sight, so you could accept without comparing.
 - **With large text or the phone on its side, a question uses more of the screen and scrolls as a whole,** so that a long one can be read to its end. Buttons that don't fit beside each other stand under each other.
-- **The touchpad works with the phone on its side.** The keys took the whole height and left no pad to move the pointer with, and the last row of keys was below the screen. The pad stands beside the keys now. The page for presentations has the same order.
+- **The touchpad works with the phone on its side.** The keys took the whole height and left no pad to move the pointer with, and with large text the last keys were below the screen. The pad stands beside the keys now. The page for presentations has the same order.
 - **With large text, the names of a device's actions can be read.** "Send clipboard", for example, was cut after its first letters. They stand two to a row now, and a word that's too wide gets smaller instead of breaking. The same goes for the keys and buttons of the touchpad.
 - With large text, titles get more lines instead of ending in dots.
 - While a list is open at the bottom of the screen, the letters of the status bar follow a change between light and dark.
