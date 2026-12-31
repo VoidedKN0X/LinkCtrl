@@ -4,6 +4,14 @@ What changed in each LinkCtrl release. Every release on the [Releases page](http
 
 To publish a new version: bump `versionCode` and `versionName` in `app/build.gradle.kts`, add a section here, and push to `main`. Pushes without a version bump only build; they don't make a release.
 
+## v0.1.7 (2026-12-31)
+
+### Fixed
+- **The key you compare when pairing stands right under the title.** With large text, and with the phone on its side, it could be below the edge of the question and out of reach, while "Accept" was in sight, so you could accept without comparing.
+- **With large text or the phone on its side, a question uses more of the screen and scrolls as a whole,** so that a long one can be read to its end. Buttons that don't fit beside each other stand under each other.
+- With large text, titles get more lines instead of ending in dots.
+- While a list is open at the bottom of the screen, the letters of the status bar follow a change between light and dark.
+
 ## v0.1.6 (2026-12-27)
 
 Checked before this release was published, with test builds shrunk like the released ones that can't use the network, and without a crash. **On a Samsung Galaxy S9:** updating from 0.1.5 with the app lock on, where the PIN and the devices stayed and a wrong PIN was refused; the lock turned off and on again, each with a restart; Cancel and Back tapped while it was being saved; the PIN page with the phone on its side, in Dutch and German with large text; "Forgot PIN?" to the end. **A made-up pair request** while LinkCtrl was locked: 0.1.5 accepted it from the notification without a PIN; in 0.1.6 the notification only had Reject, and tapping it asked for the PIN and then showed the key beside Accept. Accept and Reject there, and Reject in the notification, did what they say. **With LinkCtrl ended by Android while the file page was open:** the settings were saved whole, also over an earlier, longer file; and when they couldn't be read, no new file was left and an earlier one stayed as it was. **Looks:** the pages in the light theme and with large and the largest text, the icon tiles of the rows with a switch, and the first page in Dutch, German and French. **On an Android emulator:** the lock rows again, and the fingerprint with Android's own question: the PIN first, a finger that wasn't saved refused, and Cancel leaving it off. Two files chosen while Android had ended LinkCtrl behind the file page: after the PIN, both were still readable and sending them began, also when the made-up device came back only five seconds later; when it didn't come back, LinkCtrl said they weren't sent. The other side was made up, so nothing really arrived anywhere. **Not tried:** a real second device on the network, and a real finger.

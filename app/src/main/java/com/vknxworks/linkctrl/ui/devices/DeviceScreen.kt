@@ -271,8 +271,8 @@ private fun PairCard(d: Dev) {
             when (d.pair) {
                 PairState.REQUESTED_BY_PEER -> {
                     Text(stringResource(R.string.wants_to_pair_with_phone, d.name), style = MaterialTheme.typography.titleMedium)
-                    Text(stringResource(R.string.check_key), style = MaterialTheme.typography.bodyMedium, color = CtrlColors.Muted)
                     KeyText(d.key)
+                    Text(stringResource(R.string.check_key), style = MaterialTheme.typography.bodyMedium, color = CtrlColors.Muted)
                     Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                         CtrlSecondaryButton(onClick = { hub.rejectPair(d.id) }, modifier = Modifier.weight(1f)) { Text(stringResource(R.string.reject)) }
                         CtrlButton(stringResource(R.string.accept), onClick = { hub.acceptPair(d.id) }, modifier = Modifier.weight(1f))
@@ -280,8 +280,8 @@ private fun PairCard(d: Dev) {
                 }
                 PairState.REQUESTED -> {
                     Text(stringResource(R.string.waiting_to_accept, d.name), style = MaterialTheme.typography.titleMedium)
-                    Text(stringResource(R.string.check_key), style = MaterialTheme.typography.bodyMedium, color = CtrlColors.Muted)
                     KeyText(d.key)
+                    Text(stringResource(R.string.check_key), style = MaterialTheme.typography.bodyMedium, color = CtrlColors.Muted)
                     CtrlSecondaryButton(onClick = { hub.rejectPair(d.id) }, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.cancel)) }
                 }
                 else -> {
@@ -373,8 +373,9 @@ fun PairPrompt() {
         title = { Text(stringResource(R.string.pair_with_title, d.name), style = MaterialTheme.typography.titleLarge) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
-                Text(stringResource(R.string.pair_with_body, d.name), style = MaterialTheme.typography.bodyMedium)
+                // The key first: with large text it stood below the explanation, out of sight, with "Accept" in sight.
                 KeyText(d.key)
+                Text(stringResource(R.string.pair_with_body, d.name), style = MaterialTheme.typography.bodyMedium)
             }
         },
         confirmButton = { TextButton(onClick = { hub.acceptPair(d.id) }) { Text(stringResource(R.string.accept), color = CtrlColors.AccentText) } },

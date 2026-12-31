@@ -96,7 +96,7 @@ fun ScreenTopBar(
             title,
             style = MaterialTheme.typography.titleLarge,
             color = CtrlColors.Text,
-            maxLines = 1,
+            maxLines = textLines(1),
             overflow = TextOverflow.Ellipsis,
             modifier = Modifier.weight(1f),
         )
@@ -130,7 +130,7 @@ fun TabTitle(
             SectionLabel(label)
             Spacer(Modifier.size(6.dp))
         }
-        Text(title, style = MaterialTheme.typography.headlineSmall.copy(fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold), color = CtrlColors.Text, maxLines = 2, overflow = TextOverflow.Ellipsis)
+        Text(title, style = MaterialTheme.typography.headlineSmall.copy(fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold), color = CtrlColors.Text, maxLines = textLines(2), overflow = TextOverflow.Ellipsis)
     }
 }
 
@@ -242,7 +242,7 @@ fun GroupRow(
         }
         if (value != null) {
             Spacer(Modifier.width(12.dp))
-            Text(value, style = CtrlType.Data, color = CtrlColors.Muted, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(value, style = CtrlType.Data, color = CtrlColors.Muted, maxLines = textLines(1), overflow = TextOverflow.Ellipsis)
         }
         if (trailing != null) {
             Spacer(Modifier.width(12.dp))

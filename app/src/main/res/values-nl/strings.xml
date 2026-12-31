@@ -153,7 +153,7 @@
     <string name="unpair_title">%1$s ontkoppelen?</string>
     <string name="unpair_body">Het kan deze telefoon pas weer bereiken als je opnieuw koppelt.</string>
     <string name="wants_to_pair_with_phone">%1$s wil koppelen met deze telefoon</string>
-    <string name="check_key">Controleer of beide schermen deze sleutel tonen:</string>
+    <string name="check_key">Controleer of beide schermen deze sleutel tonen.</string>
     <string name="waiting_to_accept">Wachten tot %1$s accepteert…</string>
     <string name="not_paired">Niet gekoppeld</string>
     <string name="pair_explain">Koppel om bestanden, meldingen, het klembord en media te delen met %1$s. Je bevestigt dezelfde sleutel op beide schermen.</string>

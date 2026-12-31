@@ -157,7 +157,7 @@
     <string name="unpair_title">%1$s entkoppeln?</string>
     <string name="unpair_body">Es kann dieses Handy erst wieder erreichen, wenn du neu koppelst.</string>
     <string name="wants_to_pair_with_phone">%1$s möchte sich mit diesem Handy koppeln</string>
-    <string name="check_key">Prüfe, ob beide Bildschirme diesen Schlüssel zeigen:</string>
+    <string name="check_key">Prüfe, ob beide Bildschirme diesen Schlüssel zeigen.</string>
     <string name="waiting_to_accept">Warte, bis %1$s annimmt …</string>
     <string name="not_paired">Nicht gekoppelt</string>
     <string name="pair_explain">Kopple, um Dateien, Benachrichtigungen, die Zwischenablage und Medien mit %1$s zu teilen. Du bestätigst denselben Schlüssel auf beiden Bildschirmen.</string>

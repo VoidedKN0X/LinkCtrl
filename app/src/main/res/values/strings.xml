@@ -186,7 +186,7 @@
     <string name="unpair_title">Unpair %1$s?</string>
     <string name="unpair_body">It won\'t be able to reach this phone until you pair again.</string>
     <string name="wants_to_pair_with_phone">%1$s wants to pair with this phone</string>
-    <string name="check_key">Check that both screens show this key:</string>
+    <string name="check_key">Check that both screens show this key.</string>
     <string name="waiting_to_accept">Waiting for %1$s to accept…</string>
     <string name="not_paired">Not paired</string>
     <string name="pair_explain">Pair to share files, notifications, the clipboard and media with %1$s. You\'ll confirm the same key on both screens.</string>

@@ -157,7 +157,7 @@
     <string name="unpair_title">Dissocier %1$s ?</string>
     <string name="unpair_body">Il ne pourra plus joindre ce téléphone tant que vous ne l\'aurez pas de nouveau associé.</string>
     <string name="wants_to_pair_with_phone">%1$s veut s\'associer à ce téléphone</string>
-    <string name="check_key">Vérifiez que les deux écrans affichent cette clé :</string>
+    <string name="check_key">Vérifiez que les deux écrans affichent cette clé.</string>
     <string name="waiting_to_accept">En attente de l\'acceptation de %1$s…</string>
     <string name="not_paired">Non associé</string>
     <string name="pair_explain">Associez pour partager fichiers, notifications, presse-papiers et médias avec %1$s. Vous confirmerez la même clé sur les deux écrans.</string>
