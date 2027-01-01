@@ -11,12 +11,15 @@ import com.vknxworks.linkctrl.net.Packet
  * is open (finding them costs radio time, so not in the background), which helps on networks that drop broadcasts.
  */
 class MdnsPlugin(private val hub: LinkHub) {
-    private val nsd = hub.context.getSystemService(NsdManager::class.java)
+    // (Without the network permission, which some phones let people take away, Android throws here. The app starts
+    // without mDNS then; that nothing can connect is said on the list of devices.)
+    private val nsd: NsdManager? = runCatching { hub.context.getSystemService(NsdManager::class.java) }.getOrNull()
     private var registration: NsdManager.RegistrationListener? = null
     private var discovery: NsdManager.DiscoveryListener? = null
 
     fun publish() {
         unpublish()
+        val nsd = nsd ?: return
         val e = hub.engine ?: return
         if (!hub.settings.mdns || e.tcpPort == 0) return
         val info = NsdServiceInfo().apply {
@@ -38,18 +41,19 @@ class MdnsPlugin(private val hub: LinkHub) {
     }
 
     private fun unpublish() {
-        registration?.let { runCatching { nsd.unregisterService(it) } }
+        registration?.let { runCatching { nsd?.unregisterService(it) } }
         registration = null
     }
 
     /** Looks for devices while LinkCtrl is on screen. */
     fun browse(on: Boolean) {
         if (!on || !hub.settings.mdns) {
-            discovery?.let { runCatching { nsd.stopServiceDiscovery(it) } }
+            discovery?.let { runCatching { nsd?.stopServiceDiscovery(it) } }
             discovery = null
             return
         }
         if (discovery != null) return
+        val nsd = nsd ?: return
         val l = object : NsdManager.DiscoveryListener {
             override fun onStartDiscoveryFailed(serviceType: String, errorCode: Int) {
                 hub.main.post { if (discovery === this) discovery = null }
@@ -64,6 +68,7 @@ class MdnsPlugin(private val hub: LinkHub) {
     }
 
     private fun resolve(found: NsdServiceInfo) {
+        val nsd = nsd ?: return
         val e = hub.engine ?: return
         val id = found.serviceName
         if (id == e.deviceId || !Packet.validDeviceId(id) || e.connected(id)) return
