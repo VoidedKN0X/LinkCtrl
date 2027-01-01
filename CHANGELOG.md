@@ -4,6 +4,14 @@ What changed in each LinkCtrl release. Every release on the [Releases page](http
 
 To publish a new version: bump `versionCode` and `versionName` in `app/build.gradle.kts`, add a section here, and push to `main`. Pushes without a version bump only build; they don't make a release.
 
+## v0.1.9 (2027-01-01)
+
+Checked before this release was published, with builds that can't use the network, with builds shrunk like the released one, and without a crash. **On a Samsung Galaxy S9:** updated from 0.1.8 with the app lock on, where a wrong PIN was refused and the right one opened the app. Also there: the list "Lock again" of the app lock, in six text sizes on its side and in three upright: opened, an entry tapped, scrolled to its last line and closed with Back. Not tried: a real computer to connect to and a real fingerprint.
+
+### Fixed
+- **LinkCtrl starts without the network permission.** Some phones let you take that permission away from an app, and LinkCtrl would then close as soon as you open it. We saw that only in a test copy built without the permission. Now it opens, and the list of devices says that it couldn't listen for connections.
+- **A panel that fills almost the whole screen reacts to taps.** In two of the Ctrl apps, such a panel took no tap and didn't close with Back, with the phone on its side or with large text. LinkCtrl has the same kind of panel; a narrow strip above it stays free now.
+
 ## v0.1.8 (2026-12-31)
 
 Checked before this release was published, with builds shrunk like the released one that can't use the network, and without a crash. **On a Samsung Galaxy S9:** updated from 0.1.7 with the app lock on, where a wrong PIN was refused and the PIN and the paired devices stayed; the app lock turned off and on again, with a restart after each; and in "Add a device by address", with the phone on its side and its own keyboard open, in English with normal text and in German with the largest, a typed character could be read, one swipe brought the buttons, and "Add" refused what wasn't an address. "Forgot PIN?" was read to its end in German with the largest text, upright and on its side, and left with "Cancel". **On an Android emulator,** in the same question: the typed text and the place in it stayed when the buttons were swiped to, when the keyboard closed and opened again, and when the phone was turned upright and back with the keyboard open, and the question stood still before and after typing. No device was added, and no other device was reached.
