@@ -15,7 +15,7 @@ Part of the [Ctrl series](#the-ctrl-series) by VKNXWorks. It's the Android versi
 <p>
 <img src=".github/assets/screenshots/1-devices.png" width="200" alt="Devices">
 <img src=".github/assets/screenshots/2-remote.png" width="200" alt="Remote">
-<img src=".github/assets/screenshots/3-device.png" width="200" alt="Device">
+<img src=".github/assets/screenshots/3-commands.png" width="200" alt="Commands">
 <img src=".github/assets/screenshots/4-touchpad.png" width="200" alt="Touchpad">
 </p>
 
